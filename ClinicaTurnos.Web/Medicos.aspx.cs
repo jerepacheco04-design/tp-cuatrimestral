@@ -32,11 +32,11 @@ namespace ClinicaTurnos.Web
             {
                 if (!IsPostBack)
                 {
-                    foreach (Especialidad especialidad in new EspecialidadNegocio().Listar())
+                    foreach (Especialidad especialidad in new EspecialidadNegocio().Listar(incluirInactivos: true))
                         ddlEspecialidad.Items.Add(new ListItem(especialidad.Nombre, especialidad.Id.ToString()));
                 }
 
-                List<Medico> medicos = new MedicoNegocio().Listar();
+                List<Medico> medicos = new MedicoNegocio().Listar(incluirInactivos: true);
                 int especialidadId;
                 if (int.TryParse(ddlEspecialidad.SelectedValue, out especialidadId))
                     medicos = medicos.Where(medico => medico.Especialidades.Any(especialidad => especialidad.Id == especialidadId)).ToList();
@@ -67,19 +67,20 @@ namespace ClinicaTurnos.Web
 
         protected void grilla_RowCommand(object sender, GridViewCommandEventArgs e)
         {
-            if (e.CommandName != "Eliminar")
+            if (e.CommandName != "DarDeBaja" && e.CommandName != "Reactivar")
                 return;
 
+            lblMensaje.CssClass = "aviso";
             int id;
             if (!int.TryParse(Convert.ToString(e.CommandArgument), out id) || id <= 0)
             {
-                lblMensaje.Text = "El médico seleccionado no es válido.";
+                lblMensaje.Text = "Registro invalido.";
                 return;
             }
+
             try
             {
-                new MedicoNegocio().Eliminar(id);
-                Session["Mensaje"] = "Médico eliminado correctamente.";
+                new MedicoNegocio().CambiarEstado(id, e.CommandName == "Reactivar");
                 Response.Redirect("Medicos.aspx");
             }
             catch (InvalidOperationException ex)
@@ -88,7 +89,7 @@ namespace ClinicaTurnos.Web
             }
             catch (SqlException)
             {
-                lblMensaje.Text = "No se pudo eliminar el médico. Intentá nuevamente.";
+                lblMensaje.Text = "No se pudo cambiar el estado.";
             }
         }
     }

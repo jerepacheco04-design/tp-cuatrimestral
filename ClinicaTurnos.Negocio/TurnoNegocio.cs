@@ -89,7 +89,8 @@ namespace ClinicaTurnos.Negocio
         public List<Medico> ListarMedicos(int especialidadId)
         {
             return new MedicoNegocio().Listar().FindAll(medico =>
-                medico.Especialidades.Exists(especialidad => especialidad.Id == especialidadId));
+                medico.TurnoTrabajo.Activo &&
+                medico.Especialidades.Exists(especialidad => especialidad.Id == especialidadId && especialidad.Activo));
         }
 
         public List<TurnoOpcion> Sugerir(int pacienteId, int especialidadId)
@@ -110,7 +111,8 @@ namespace ClinicaTurnos.Negocio
         {
             List<TurnoOpcion> opciones = new List<TurnoOpcion>();
             DateTime ahora = DateTime.Now;
-            if (pacienteId <= 0 || especialidadId <= 0 || desde < ahora.Date)
+            if (pacienteId <= 0 || especialidadId <= 0 || desde < ahora.Date ||
+                new PacienteNegocio().Obtener(pacienteId)?.Activo != true)
                 return opciones;
 
             List<Medico> medicos = ListarMedicos(especialidadId);

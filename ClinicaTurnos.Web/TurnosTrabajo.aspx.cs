@@ -37,35 +37,29 @@ namespace ClinicaTurnos.Web
 
         protected void grilla_RowCommand(object sender, GridViewCommandEventArgs e)
         {
-            if (e.CommandName != "Eliminar")
+            if (e.CommandName != "DarDeBaja" && e.CommandName != "Reactivar")
                 return;
 
+            lblMensaje.CssClass = "aviso";
             int id;
             if (!int.TryParse(Convert.ToString(e.CommandArgument), out id) || id <= 0)
             {
-                lblMensaje.Text = "El horario seleccionado no es válido.";
+                lblMensaje.Text = "Registro invalido.";
                 return;
             }
 
             try
             {
-                new TurnoTrabajoNegocio().Eliminar(id);
-                Session["Mensaje"] = "Horario eliminado correctamente.";
+                new TurnoTrabajoNegocio().CambiarEstado(id, e.CommandName == "Reactivar");
                 Response.Redirect("TurnosTrabajo.aspx");
-            }
-            catch (ArgumentException ex)
-            {
-                lblMensaje.Text = Server.HtmlEncode(ex.Message);
             }
             catch (InvalidOperationException ex)
             {
                 lblMensaje.Text = Server.HtmlEncode(ex.Message);
             }
-            catch (SqlException ex)
+            catch (SqlException)
             {
-                lblMensaje.Text = ex.Number == 547
-                    ? "No se puede eliminar el horario porque tiene médicos asignados."
-                    : "No se pudo eliminar el horario. Intentá nuevamente.";
+                lblMensaje.Text = "No se pudo cambiar el estado.";
             }
         }
 
@@ -110,7 +104,7 @@ namespace ClinicaTurnos.Web
             try
             {
                 string busqueda = txtBuscar.Text.Trim();
-                grilla.DataSource = new TurnoTrabajoNegocio().Listar()
+                grilla.DataSource = new TurnoTrabajoNegocio().Listar(incluirInactivos: true)
                     .Where(horario => horario.Nombre.IndexOf(busqueda, StringComparison.CurrentCultureIgnoreCase) >= 0)
                     .ToList();
                 grilla.DataBind();

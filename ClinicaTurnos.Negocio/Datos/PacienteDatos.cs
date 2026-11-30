@@ -16,7 +16,7 @@ namespace ClinicaTurnos.Negocio.Datos
             List<Paciente> pacientes = new List<Paciente>();
 
             using (SqlConnection conexion = new SqlConnection(cadenaConexion))
-            using (SqlCommand comando = new SqlCommand("SELECT Id, Dni, Nombre, Apellido, FechaNacimiento, Telefono, Email, Direccion FROM dbo.Pacientes ORDER BY Apellido, Nombre, Id", conexion))
+            using (SqlCommand comando = new SqlCommand("SELECT Id, Dni, Nombre, Apellido, FechaNacimiento, Telefono, Email, Direccion, Activo FROM dbo.Pacientes ORDER BY Apellido, Nombre, Id", conexion))
             {
                 conexion.Open();
                 using (SqlDataReader lector = comando.ExecuteReader())
@@ -32,7 +32,8 @@ namespace ClinicaTurnos.Negocio.Datos
                             FechaNacimiento = (DateTime)lector["FechaNacimiento"],
                             Telefono = (string)lector["Telefono"],
                             Email = (string)lector["Email"],
-                            Direccion = (string)lector["Direccion"]
+                            Direccion = (string)lector["Direccion"],
+                            Activo = (bool)lector["Activo"]
                         };
                         pacientes.Add(paciente);
                     }
@@ -62,7 +63,7 @@ namespace ClinicaTurnos.Negocio.Datos
         public Paciente Obtener(int id)
         {
             using (SqlConnection conexion = new SqlConnection(cadenaConexion))
-            using (SqlCommand comando = new SqlCommand("SELECT Id, Dni, Nombre, Apellido, FechaNacimiento, Telefono, Email, Direccion FROM dbo.Pacientes WHERE Id = @Id", conexion))
+            using (SqlCommand comando = new SqlCommand("SELECT Id, Dni, Nombre, Apellido, FechaNacimiento, Telefono, Email, Direccion, Activo FROM dbo.Pacientes WHERE Id = @Id", conexion))
             {
                 comando.Parameters.Add("@Id", SqlDbType.Int).Value = id;
                 conexion.Open();
@@ -78,7 +79,8 @@ namespace ClinicaTurnos.Negocio.Datos
                         FechaNacimiento = (DateTime)lector["FechaNacimiento"],
                         Telefono = (string)lector["Telefono"],
                         Email = (string)lector["Email"],
-                        Direccion = (string)lector["Direccion"]
+                        Direccion = (string)lector["Direccion"],
+                        Activo = (bool)lector["Activo"]
                     };
                 }
             }
@@ -103,15 +105,16 @@ namespace ClinicaTurnos.Negocio.Datos
             }
         }
 
-        public void Eliminar(int id)
+        public void CambiarEstado(int id, bool activo)
         {
             using (SqlConnection conexion = new SqlConnection(cadenaConexion))
-            using (SqlCommand comando = new SqlCommand("DELETE FROM dbo.Pacientes WHERE Id = @Id", conexion))
+            using (SqlCommand comando = new SqlCommand("UPDATE dbo.Pacientes SET Activo = @Activo WHERE Id = @Id", conexion))
             {
                 comando.Parameters.Add("@Id", SqlDbType.Int).Value = id;
+                comando.Parameters.Add("@Activo", SqlDbType.Bit).Value = activo;
                 conexion.Open();
                 if (comando.ExecuteNonQuery() == 0)
-                    throw new InvalidOperationException("El paciente ya no existe. Volvé al listado.");
+                    throw new InvalidOperationException("El paciente ya no existe.");
             }
         }
 

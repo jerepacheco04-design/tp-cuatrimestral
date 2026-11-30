@@ -7,9 +7,10 @@ namespace ClinicaTurnos.Negocio
 {
     public class EspecialidadNegocio
     {
-        public List<Especialidad> Listar()
+        public List<Especialidad> Listar(bool incluirInactivos = false)
         {
-            return new EspecialidadDatos().Listar();
+            List<Especialidad> registros = new EspecialidadDatos().Listar();
+            return incluirInactivos ? registros : registros.FindAll(registro => registro.Activo);
         }
 
         public Especialidad Obtener(int id)
@@ -57,10 +58,10 @@ namespace ClinicaTurnos.Negocio
             datos.Modificar(especialidad);
         }
 
-        public void Eliminar(int id)
+        public void CambiarEstado(int id, bool activo)
         {
             ValidarId(id);
-            new EspecialidadDatos().Eliminar(id);
+            new EspecialidadDatos().CambiarEstado(id, activo);
         }
 
         private void ValidarId(int id)

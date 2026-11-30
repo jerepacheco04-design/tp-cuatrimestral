@@ -8,9 +8,10 @@ namespace ClinicaTurnos.Negocio
 {
     public class PacienteNegocio
     {
-        public List<Paciente> Listar()
+        public List<Paciente> Listar(bool incluirInactivos = false)
         {
-            return new PacienteDatos().Listar();
+            List<Paciente> registros = new PacienteDatos().Listar();
+            return incluirInactivos ? registros : registros.FindAll(registro => registro.Activo);
         }
 
         public Paciente Obtener(int id)
@@ -33,10 +34,10 @@ namespace ClinicaTurnos.Negocio
             new PacienteDatos().Modificar(paciente);
         }
 
-        public void Eliminar(int id)
+        public void CambiarEstado(int id, bool activo)
         {
             ValidarId(id);
-            new PacienteDatos().Eliminar(id);
+            new PacienteDatos().CambiarEstado(id, activo);
         }
 
         private void ValidarId(int id)

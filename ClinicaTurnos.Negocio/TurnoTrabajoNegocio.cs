@@ -7,9 +7,10 @@ namespace ClinicaTurnos.Negocio
 {
     public class TurnoTrabajoNegocio
     {
-        public List<TurnoTrabajo> Listar()
+        public List<TurnoTrabajo> Listar(bool incluirInactivos = false)
         {
-            return new TurnoTrabajoDatos().Listar();
+            List<TurnoTrabajo> registros = new TurnoTrabajoDatos().Listar();
+            return incluirInactivos ? registros : registros.FindAll(registro => registro.Activo);
         }
 
         public TurnoTrabajo Obtener(int id)
@@ -33,10 +34,10 @@ namespace ClinicaTurnos.Negocio
             new TurnoTrabajoDatos().Modificar(turno);
         }
 
-        public void Eliminar(int id)
+        public void CambiarEstado(int id, bool activo)
         {
             ValidarId(id);
-            new TurnoTrabajoDatos().Eliminar(id);
+            new TurnoTrabajoDatos().CambiarEstado(id, activo);
         }
 
         private void ValidarTurno(TurnoTrabajo turno, int idExcluir)

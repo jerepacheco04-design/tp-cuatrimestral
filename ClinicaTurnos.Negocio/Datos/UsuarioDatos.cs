@@ -17,7 +17,7 @@ namespace ClinicaTurnos.Negocio.Datos
             const string consulta = @"SELECT u.Id, u.NombreUsuario, COALESCE(m.Nombre, u.Nombre) AS Nombre,
                                             COALESCE(m.Apellido, u.Apellido) AS Apellido, COALESCE(m.Email, u.Email) AS Email,
                                             u.Perfil, u.Activo, u.ClaveHash, u.ClaveSalt, u.ClaveIteraciones, m.Id AS MedicoId
-                                     FROM dbo.Usuarios u LEFT JOIN dbo.Medicos m ON m.UsuarioId = u.Id
+                                     FROM dbo.Usuarios u LEFT JOIN dbo.Medicos m ON m.UsuarioId = u.Id AND m.Activo = 1
                                      WHERE u.NombreUsuario = @NombreUsuario";
 
             using (SqlConnection conexion = new SqlConnection(cadenaConexion))

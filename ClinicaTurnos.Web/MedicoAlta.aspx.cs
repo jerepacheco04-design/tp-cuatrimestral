@@ -38,7 +38,7 @@ namespace ClinicaTurnos.Web
                 foreach (Especialidad especialidad in new EspecialidadNegocio().Listar())
                     listaEspecialidades.Items.Add(new ListItem(Server.HtmlEncode(especialidad.Nombre), especialidad.Id.ToString()));
 
-                if (ddlHorario.Items.Count == 1 || listaEspecialidades.Items.Count == 0)
+                if (id == 0 && (ddlHorario.Items.Count == 1 || listaEspecialidades.Items.Count == 0))
                 {
                     lblMensaje.Text = "Para cargar un médico, primero tiene que haber al menos un horario y una especialidad.";
                     btnGuardar.Enabled = false;
@@ -70,15 +70,21 @@ namespace ClinicaTurnos.Web
             if (!pnlAcceso.Visible)
                 lblAcceso.Text = "Usuario: " + Server.HtmlEncode(medico.NombreUsuario);
 
-            ListItem horario = ddlHorario.Items.FindByValue(medico.TurnoTrabajo.Id.ToString());
-            if (horario != null)
-                ddlHorario.SelectedValue = horario.Value;
+            string horarioId = medico.TurnoTrabajo.Id.ToString();
+            if (ddlHorario.Items.FindByValue(horarioId) == null)
+                ddlHorario.Items.Add(new ListItem(medico.TurnoTrabajo.Nombre + " (Inactivo)", horarioId));
+            ddlHorario.SelectedValue = horarioId;
 
             foreach (Especialidad especialidad in medico.Especialidades)
             {
-                ListItem opcion = listaEspecialidades.Items.FindByValue(especialidad.Id.ToString());
-                if (opcion != null)
-                    opcion.Selected = true;
+                string especialidadId = especialidad.Id.ToString();
+                ListItem opcion = listaEspecialidades.Items.FindByValue(especialidadId);
+                if (opcion == null)
+                {
+                    opcion = new ListItem(Server.HtmlEncode(especialidad.Nombre) + " (Inactiva)", especialidadId);
+                    listaEspecialidades.Items.Add(opcion);
+                }
+                opcion.Selected = true;
             }
         }
 

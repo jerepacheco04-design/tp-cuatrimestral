@@ -79,7 +79,7 @@ namespace ClinicaTurnos.Negocio.Datos
                                 throw new System.InvalidOperationException("El horario ya no existe. Volvé al listado.");
                         }
 
-                        using (SqlCommand comando = new SqlCommand("DELETE FROM dbo.FranjasHorarias WHERE TurnoTrabajoId = @Id", conexion, transaccion))
+                        using (SqlCommand comando = new SqlCommand("UPDATE dbo.FranjasHorarias SET Activo = 0 WHERE TurnoTrabajoId = @Id", conexion, transaccion))
                         {
                             comando.Parameters.Add("@Id", SqlDbType.Int).Value = turno.Id;
                             comando.ExecuteNonQuery();
@@ -97,15 +97,16 @@ namespace ClinicaTurnos.Negocio.Datos
             }
         }
 
-        public void Eliminar(int id)
+        public void CambiarEstado(int id, bool activo)
         {
             using (SqlConnection conexion = new SqlConnection(cadenaConexion))
-            using (SqlCommand comando = new SqlCommand("DELETE FROM dbo.TurnosTrabajo WHERE Id = @Id", conexion))
+            using (SqlCommand comando = new SqlCommand("UPDATE dbo.TurnosTrabajo SET Activo = @Activo WHERE Id = @Id", conexion))
             {
                 comando.Parameters.Add("@Id", SqlDbType.Int).Value = id;
+                comando.Parameters.Add("@Activo", SqlDbType.Bit).Value = activo;
                 conexion.Open();
                 if (comando.ExecuteNonQuery() == 0)
-                    throw new System.InvalidOperationException("El horario ya no existe. Volvé al listado.");
+                    throw new InvalidOperationException("El horario ya no existe.");
             }
         }
 
@@ -113,7 +114,7 @@ namespace ClinicaTurnos.Negocio.Datos
         {
             List<TurnoTrabajo> turnos = new List<TurnoTrabajo>();
             Dictionary<int, TurnoTrabajo> porId = new Dictionary<int, TurnoTrabajo>();
-            string consulta = "SELECT t.Id, t.Nombre, f.Id AS FranjaId, f.Dia, f.HoraEntrada, f.HoraSalida FROM dbo.TurnosTrabajo t LEFT JOIN dbo.FranjasHorarias f ON f.TurnoTrabajoId = t.Id";
+            string consulta = "SELECT t.Id, t.Nombre, t.Activo, f.Id AS FranjaId, f.Dia, f.HoraEntrada, f.HoraSalida FROM dbo.TurnosTrabajo t LEFT JOIN dbo.FranjasHorarias f ON f.TurnoTrabajoId = t.Id AND f.Activo = 1";
             if (id.HasValue)
                 consulta += " WHERE t.Id = @Id";
             consulta += " ORDER BY t.Nombre, f.Dia";
@@ -135,7 +136,8 @@ namespace ClinicaTurnos.Negocio.Datos
                             turno = new TurnoTrabajo
                             {
                                 Id = turnoId,
-                                Nombre = (string)lector["Nombre"]
+                                Nombre = (string)lector["Nombre"],
+                                Activo = (bool)lector["Activo"]
                             };
                             porId.Add(turnoId, turno);
                             turnos.Add(turno);
@@ -162,7 +164,11 @@ namespace ClinicaTurnos.Negocio.Datos
         {
             foreach (FranjaHoraria franja in franjas)
             {
-                using (SqlCommand comando = new SqlCommand("INSERT INTO dbo.FranjasHorarias (TurnoTrabajoId, Dia, HoraEntrada, HoraSalida) VALUES (@TurnoTrabajoId, @Dia, @HoraEntrada, @HoraSalida)", conexion, transaccion))
+                using (SqlCommand comando = new SqlCommand(@"UPDATE dbo.FranjasHorarias SET HoraEntrada = @HoraEntrada, HoraSalida = @HoraSalida, Activo = 1
+                                 WHERE TurnoTrabajoId = @TurnoTrabajoId AND Dia = @Dia;
+                                 IF @@ROWCOUNT = 0
+                                     INSERT INTO dbo.FranjasHorarias (TurnoTrabajoId, Dia, HoraEntrada, HoraSalida)
+                                     VALUES (@TurnoTrabajoId, @Dia, @HoraEntrada, @HoraSalida);", conexion, transaccion))
                 {
                     comando.Parameters.Add("@TurnoTrabajoId", SqlDbType.Int).Value = turnoId;
                     comando.Parameters.Add("@Dia", SqlDbType.TinyInt).Value = (byte)franja.Dia;

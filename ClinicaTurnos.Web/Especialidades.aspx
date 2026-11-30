@@ -15,10 +15,16 @@
         <asp:GridView ID="grilla" runat="server" AutoGenerateColumns="false" CssClass="tabla" EmptyDataText="No hay registros cargados." OnRowCommand="grilla_RowCommand">
             <Columns>
                 <asp:BoundField DataField="Nombre" HeaderText="Especialidad" />
+                <asp:TemplateField HeaderText="Estado">
+                    <ItemTemplate><%# (bool)Eval("Activo") ? "Activo" : "Inactivo" %></ItemTemplate>
+                </asp:TemplateField>
                 <asp:TemplateField HeaderText="Acciones">
                     <ItemTemplate>
                         <asp:HyperLink ID="linkModificar" runat="server" Text="Modificar" NavigateUrl='<%# "EspecialidadAlta.aspx?id=" + Eval("Id") %>' />
-                        <asp:LinkButton ID="linkEliminar" runat="server" Text="Eliminar" CommandName="Eliminar" CommandArgument='<%# Eval("Id") %>' CausesValidation="false" OnClientClick="return confirm('¿Eliminar esta especialidad?');" />
+                        <asp:LinkButton ID="linkEstado" runat="server"
+                            Text='<%# (bool)Eval("Activo") ? "Dar de baja" : "Reactivar" %>'
+                            CommandName='<%# (bool)Eval("Activo") ? "DarDeBaja" : "Reactivar" %>'
+                            CommandArgument='<%# Eval("Id") %>' CausesValidation="false" />
                     </ItemTemplate>
                 </asp:TemplateField>
             </Columns>

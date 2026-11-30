@@ -26,7 +26,7 @@ namespace ClinicaTurnos.Web
             try
             {
                 string busqueda = txtBuscar.Text.Trim();
-                grilla.DataSource = new PacienteNegocio().Listar()
+                grilla.DataSource = new PacienteNegocio().Listar(incluirInactivos: true)
                     .Where(paciente => paciente.Dni.Contains(busqueda) ||
                         paciente.Apellido.IndexOf(busqueda, StringComparison.CurrentCultureIgnoreCase) >= 0)
                     .ToList();
@@ -50,23 +50,21 @@ namespace ClinicaTurnos.Web
 
         protected void grilla_RowCommand(object sender, GridViewCommandEventArgs e)
         {
-            if (e.CommandName != "Eliminar") return;
+            if (e.CommandName != "DarDeBaja" && e.CommandName != "Reactivar")
+                return;
+
             lblMensaje.CssClass = "aviso";
             int id;
             if (!int.TryParse(Convert.ToString(e.CommandArgument), out id) || id <= 0)
             {
-                lblMensaje.Text = "El paciente seleccionado no es válido.";
+                lblMensaje.Text = "Registro invalido.";
                 return;
             }
+
             try
             {
-                new PacienteNegocio().Eliminar(id);
-                Session["Mensaje"] = "Registro eliminado correctamente.";
+                new PacienteNegocio().CambiarEstado(id, e.CommandName == "Reactivar");
                 Response.Redirect("Pacientes.aspx");
-            }
-            catch (ArgumentException ex)
-            {
-                lblMensaje.Text = Server.HtmlEncode(ex.Message);
             }
             catch (InvalidOperationException ex)
             {
@@ -74,7 +72,7 @@ namespace ClinicaTurnos.Web
             }
             catch (SqlException)
             {
-                lblMensaje.Text = "No se pudo eliminar el paciente. Intentá nuevamente.";
+                lblMensaje.Text = "No se pudo cambiar el estado.";
             }
         }
     }

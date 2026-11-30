@@ -228,3 +228,21 @@ GO
 IF OBJECT_ID(N'dbo.FK_Turnos_Usuarios_Recepcionista', N'F') IS NULL
     ALTER TABLE dbo.Turnos ADD CONSTRAINT FK_Turnos_Usuarios_Recepcionista FOREIGN KEY (RecepcionistaId) REFERENCES dbo.Usuarios(Id);
 GO
+IF COL_LENGTH(N'dbo.Pacientes', N'Activo') IS NULL
+    ALTER TABLE dbo.Pacientes ADD Activo bit NOT NULL CONSTRAINT DF_Pacientes_Activo DEFAULT (1);
+GO
+IF COL_LENGTH(N'dbo.Especialidades', N'Activo') IS NULL
+    ALTER TABLE dbo.Especialidades ADD Activo bit NOT NULL CONSTRAINT DF_Especialidades_Activo DEFAULT (1);
+GO
+IF COL_LENGTH(N'dbo.TurnosTrabajo', N'Activo') IS NULL
+    ALTER TABLE dbo.TurnosTrabajo ADD Activo bit NOT NULL CONSTRAINT DF_TurnosTrabajo_Activo DEFAULT (1);
+GO
+IF COL_LENGTH(N'dbo.Medicos', N'Activo') IS NULL
+    ALTER TABLE dbo.Medicos ADD Activo bit NOT NULL CONSTRAINT DF_Medicos_Activo DEFAULT (1);
+GO
+IF COL_LENGTH(N'dbo.FranjasHorarias', N'Activo') IS NULL
+    ALTER TABLE dbo.FranjasHorarias ADD Activo bit NOT NULL CONSTRAINT DF_FranjasHorarias_Activo DEFAULT (1);
+GO
+IF COL_LENGTH(N'dbo.MedicosEspecialidades', N'Activo') IS NULL
+    ALTER TABLE dbo.MedicosEspecialidades ADD Activo bit NOT NULL CONSTRAINT DF_MedicosEspecialidades_Activo DEFAULT (1);
+GO

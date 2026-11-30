@@ -1,7 +1,9 @@
 using System;
+using System.Data.SqlClient;
 using System.Web;
 using System.Web.UI;
 using ClinicaTurnos.Dominio;
+using ClinicaTurnos.Negocio;
 
 namespace ClinicaTurnos.Web
 {
@@ -29,6 +31,13 @@ namespace ClinicaTurnos.Web
                     return;
                 }
 
+                if (usuario.Perfil == PerfilUsuario.Medico && !MedicoActivo(usuario))
+                {
+                    Session.Clear();
+                    Response.Redirect("~/Default.aspx");
+                    return;
+                }
+
                 if (!PuedeAcceder(usuario, Request.AppRelativeCurrentExecutionFilePath) ||
                     (EsPaginaMedico && usuario.Perfil != PerfilUsuario.Medico) ||
                     (usuario.Perfil == PerfilUsuario.Medico && (!usuario.MedicoId.HasValue || !PermiteMedico)))
@@ -46,6 +55,18 @@ namespace ClinicaTurnos.Web
                 Session["ClaveFormulario"] = Guid.NewGuid().ToString();
             ViewStateUserKey = (string)Session["ClaveFormulario"];
             base.OnInit(e);
+        }
+
+        private bool MedicoActivo(Usuario usuario)
+        {
+            try
+            {
+                return usuario.MedicoId.HasValue && new MedicoNegocio().EstaActivo(usuario.MedicoId.Value);
+            }
+            catch (SqlException)
+            {
+                return false;
+            }
         }
 
         private bool PuedeAcceder(Usuario usuario, string ruta)

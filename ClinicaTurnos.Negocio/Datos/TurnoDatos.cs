@@ -26,7 +26,7 @@ namespace ClinicaTurnos.Negocio.Datos
                                INNER JOIN dbo.Medicos m ON m.Id = t.MedicoId
                                INNER JOIN dbo.Especialidades e ON e.Id = t.EspecialidadId
                                LEFT JOIN dbo.Usuarios u ON u.Id = t.RecepcionistaId AND @MedicoId IS NULL
-                               WHERE (@Id IS NULL OR t.Id = @Id) AND (@MedicoId IS NULL OR t.MedicoId = @MedicoId)
+                               WHERE (@Id IS NULL OR t.Id = @Id) AND (@MedicoId IS NULL OR (t.MedicoId = @MedicoId AND m.Activo = 1))
                                  AND (@PacienteId IS NULL OR t.PacienteId = @PacienteId)
                                  AND (@Hasta IS NULL OR t.FechaHora <= @Hasta)
                                  AND (@Fecha IS NULL OR (t.FechaHora >= @Fecha AND t.FechaHora < DATEADD(day, 1, @Fecha)))
@@ -104,7 +104,8 @@ namespace ClinicaTurnos.Negocio.Datos
                                      SET ObservacionesDiagnostico = COALESCE(@Observacion, ObservacionesDiagnostico),
                                          Estado = COALESCE(@Estado, Estado)
                                      WHERE Id = @Id AND MedicoId = @MedicoId AND Estado IN (@Nuevo, @Reprogramado)
-                                       AND (@Estado IS NULL OR FechaHora <= @Ahora)";
+                                       AND (@Estado IS NULL OR FechaHora <= @Ahora)
+                                       AND EXISTS (SELECT 1 FROM dbo.Medicos WHERE Id = @MedicoId AND Activo = 1)";
             using (SqlConnection conexion = new SqlConnection(cadenaConexion))
             using (SqlCommand comando = new SqlCommand(consulta, conexion))
             {
@@ -241,15 +242,19 @@ namespace ClinicaTurnos.Negocio.Datos
         private void ValidarDisponibilidad(Turno turno, SqlConnection conexion, SqlTransaction transaccion, int turnoId = 0)
         {
             string consultas = @"SELECT CASE
-                                    WHEN NOT EXISTS (SELECT 1 FROM dbo.Pacientes WHERE Id = @Paciente) THEN 1
+                                    WHEN NOT EXISTS (SELECT 1 FROM dbo.Pacientes WHERE Id = @Paciente AND Activo = 1) THEN 1
                                     WHEN NOT EXISTS (
-                                        SELECT 1 FROM dbo.MedicosEspecialidades
-                                        WHERE MedicoId = @Medico AND EspecialidadId = @Especialidad
+                                        SELECT 1 FROM dbo.MedicosEspecialidades me
+                                        INNER JOIN dbo.Medicos m ON m.Id = me.MedicoId
+                                        INNER JOIN dbo.Especialidades e ON e.Id = me.EspecialidadId
+                                        WHERE me.MedicoId = @Medico AND me.EspecialidadId = @Especialidad
+                                            AND me.Activo = 1 AND m.Activo = 1 AND e.Activo = 1
                                     ) THEN 2
                                     WHEN NOT EXISTS (
                                         SELECT 1 FROM dbo.Medicos m
-                                        INNER JOIN dbo.FranjasHorarias f ON f.TurnoTrabajoId = m.TurnoTrabajoId
-                                        WHERE m.Id = @Medico AND f.Dia = @Dia
+                                        INNER JOIN dbo.TurnosTrabajo h ON h.Id = m.TurnoTrabajoId
+                                        INNER JOIN dbo.FranjasHorarias f ON f.TurnoTrabajoId = h.Id
+                                        WHERE m.Id = @Medico AND h.Activo = 1 AND f.Activo = 1 AND f.Dia = @Dia
                                             AND f.HoraEntrada <= @Entrada AND f.HoraSalida >= @Salida
                                     ) THEN 3
                                     WHEN EXISTS (
@@ -272,8 +277,8 @@ namespace ClinicaTurnos.Negocio.Datos
                 comando.Parameters.Add("@Cancelado", SqlDbType.TinyInt).Value = (byte)EstadoTurno.Cancelado;
                 switch ((int)comando.ExecuteScalar())
                 {
-                    case 1: throw new ArgumentException("El paciente seleccionado ya no existe.");
-                    case 2: throw new ArgumentException("El médico seleccionado no atiende esa especialidad.");
+                    case 1: throw new ArgumentException("El paciente no esta disponible.");
+                    case 2: throw new ArgumentException("El medico o la especialidad no estan disponibles.");
                     case 3: throw new ArgumentException("El turno de una hora debe quedar dentro del horario de trabajo del médico.");
                     case 4: throw new ArgumentException("El médico o el paciente ya tiene un turno que se superpone.");
                 }

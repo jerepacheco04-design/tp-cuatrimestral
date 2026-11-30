@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
@@ -15,7 +16,7 @@ namespace ClinicaTurnos.Negocio.Datos
             List<Especialidad> especialidades = new List<Especialidad>();
 
             using (SqlConnection conexion = new SqlConnection(cadenaConexion))
-            using (SqlCommand comando = new SqlCommand("SELECT Id, Nombre FROM dbo.Especialidades ORDER BY Nombre", conexion))
+            using (SqlCommand comando = new SqlCommand("SELECT Id, Nombre, Activo FROM dbo.Especialidades ORDER BY Nombre", conexion))
             {
                 conexion.Open();
                 using (SqlDataReader lector = comando.ExecuteReader())
@@ -25,7 +26,8 @@ namespace ClinicaTurnos.Negocio.Datos
                         Especialidad especialidad = new Especialidad
                         {
                             Id = (int)lector["Id"],
-                            Nombre = (string)lector["Nombre"]
+                            Nombre = (string)lector["Nombre"],
+                            Activo = (bool)lector["Activo"]
                         };
                         especialidades.Add(especialidad);
                     }
@@ -38,7 +40,7 @@ namespace ClinicaTurnos.Negocio.Datos
         public Especialidad Obtener(int id)
         {
             using (SqlConnection conexion = new SqlConnection(cadenaConexion))
-            using (SqlCommand comando = new SqlCommand("SELECT Id, Nombre FROM dbo.Especialidades WHERE Id = @Id", conexion))
+            using (SqlCommand comando = new SqlCommand("SELECT Id, Nombre, Activo FROM dbo.Especialidades WHERE Id = @Id", conexion))
             {
                 comando.Parameters.Add("@Id", SqlDbType.Int).Value = id;
                 conexion.Open();
@@ -49,7 +51,8 @@ namespace ClinicaTurnos.Negocio.Datos
                         return new Especialidad
                         {
                             Id = (int)lector["Id"],
-                            Nombre = (string)lector["Nombre"]
+                            Nombre = (string)lector["Nombre"],
+                            Activo = (bool)lector["Activo"]
                         };
                     }
                 }
@@ -93,14 +96,16 @@ namespace ClinicaTurnos.Negocio.Datos
             }
         }
 
-        public void Eliminar(int id)
+        public void CambiarEstado(int id, bool activo)
         {
             using (SqlConnection conexion = new SqlConnection(cadenaConexion))
-            using (SqlCommand comando = new SqlCommand("DELETE FROM dbo.Especialidades WHERE Id = @Id", conexion))
+            using (SqlCommand comando = new SqlCommand("UPDATE dbo.Especialidades SET Activo = @Activo WHERE Id = @Id", conexion))
             {
                 comando.Parameters.Add("@Id", SqlDbType.Int).Value = id;
+                comando.Parameters.Add("@Activo", SqlDbType.Bit).Value = activo;
                 conexion.Open();
-                comando.ExecuteNonQuery();
+                if (comando.ExecuteNonQuery() == 0)
+                    throw new InvalidOperationException("La especialidad ya no existe.");
             }
         }
     }
