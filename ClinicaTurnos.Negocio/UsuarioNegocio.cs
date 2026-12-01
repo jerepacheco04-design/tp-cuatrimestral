@@ -16,5 +16,20 @@ namespace ClinicaTurnos.Negocio
                 return null;
             return new UsuarioDatos().Autenticar(nombreUsuario, clave);
         }
+
+        public void CambiarClave(Usuario usuario, string claveActual, string claveNueva)
+        {
+            if (usuario == null || usuario.Id <= 0 || usuario.Perfil != PerfilUsuario.Medico || !usuario.MedicoId.HasValue)
+                throw new ArgumentException("No se pudo identificar la cuenta del médico.");
+            if (string.IsNullOrWhiteSpace(claveActual) || claveActual.Length > 100)
+                throw new ArgumentException("Ingresá la contraseña actual.");
+            if (string.IsNullOrWhiteSpace(claveNueva) || claveNueva.Length < 12 || claveNueva.Length > 100)
+                throw new ArgumentException("La nueva contraseña debe tener entre 12 y 100 caracteres.");
+            if (string.Equals(claveActual, claveNueva, StringComparison.Ordinal))
+                throw new ArgumentException("La nueva contraseña debe ser distinta de la actual.");
+
+            if (!new UsuarioDatos().CambiarClave(usuario.Id, claveActual, claveNueva))
+                throw new ArgumentException("La contraseña actual no es correcta.");
+        }
     }
 }

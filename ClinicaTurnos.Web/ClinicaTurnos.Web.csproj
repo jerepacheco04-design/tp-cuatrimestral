@@ -58,6 +58,8 @@
     <Compile Include="Pacientes.aspx.designer.cs"><DependentUpon>Pacientes.aspx</DependentUpon></Compile>
     <Compile Include="MiAgenda.aspx.cs"><DependentUpon>MiAgenda.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
     <Compile Include="MiAgenda.aspx.designer.cs"><DependentUpon>MiAgenda.aspx</DependentUpon></Compile>
+    <Compile Include="MiPerfil.aspx.cs"><DependentUpon>MiPerfil.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
+    <Compile Include="MiPerfil.aspx.designer.cs"><DependentUpon>MiPerfil.aspx</DependentUpon></Compile>
     <Compile Include="ConsultaTurno.aspx.cs"><DependentUpon>ConsultaTurno.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
     <Compile Include="ConsultaTurno.aspx.designer.cs"><DependentUpon>ConsultaTurno.aspx</DependentUpon></Compile>
     <Compile Include="HistorialPaciente.aspx.cs"><DependentUpon>HistorialPaciente.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
@@ -78,6 +80,7 @@
     <Content Include="PacienteAlta.aspx" />
     <Content Include="Pacientes.aspx" />
     <Content Include="MiAgenda.aspx" />
+    <Content Include="MiPerfil.aspx" />
     <Content Include="ConsultaTurno.aspx" />
     <Content Include="HistorialPaciente.aspx" />
     <Content Include="Site.Master" />

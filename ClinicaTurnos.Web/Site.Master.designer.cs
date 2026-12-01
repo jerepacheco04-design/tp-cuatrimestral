@@ -12,6 +12,7 @@ namespace ClinicaTurnos.Web
         protected global::System.Web.UI.WebControls.HyperLink linkMedicos;
         protected global::System.Web.UI.WebControls.HyperLink linkTurnos;
         protected global::System.Web.UI.WebControls.HyperLink lnkMiAgenda;
+        protected global::System.Web.UI.WebControls.HyperLink lnkMiPerfil;
         protected global::System.Web.UI.WebControls.LinkButton btnCerrarSesion;
     }
 }

@@ -10,6 +10,8 @@ namespace ClinicaTurnos.Negocio.Datos
 {
     internal class UsuarioDatos
     {
+        private const int IteracionesClave = 600000;
+
         private readonly string cadenaConexion = ConfigurationManager.ConnectionStrings["ClinicaTurnos"].ConnectionString;
 
         public Usuario Autenticar(string nombreUsuario, string clave)
@@ -54,9 +56,71 @@ namespace ClinicaTurnos.Negocio.Datos
             }
         }
 
+        public bool CambiarClave(int usuarioId, string claveActual, string claveNueva)
+        {
+            using (SqlConnection conexion = new SqlConnection(cadenaConexion))
+            {
+                conexion.Open();
+                using (SqlTransaction transaccion = conexion.BeginTransaction(IsolationLevel.Serializable))
+                {
+                    byte[] hashGuardado;
+                    byte[] salGuardada;
+                    int iteraciones;
+                    const string consulta = @"SELECT u.ClaveHash, u.ClaveSalt, u.ClaveIteraciones
+                                              FROM dbo.Usuarios u WITH (UPDLOCK, HOLDLOCK)
+                                              WHERE u.Id = @Id AND u.Perfil = @Perfil AND u.Activo = 1
+                                                AND EXISTS (SELECT 1 FROM dbo.Medicos m WHERE m.UsuarioId = u.Id AND m.Activo = 1)";
+                    using (SqlCommand comando = new SqlCommand(consulta, conexion, transaccion))
+                    {
+                        comando.Parameters.Add("@Id", SqlDbType.Int).Value = usuarioId;
+                        comando.Parameters.Add("@Perfil", SqlDbType.TinyInt).Value = (byte)PerfilUsuario.Medico;
+                        using (SqlDataReader lector = comando.ExecuteReader())
+                        {
+                            if (!lector.Read())
+                                return false;
+                            hashGuardado = (byte[])lector["ClaveHash"];
+                            salGuardada = (byte[])lector["ClaveSalt"];
+                            iteraciones = lector["ClaveIteraciones"] == DBNull.Value ? 0 : (int)lector["ClaveIteraciones"];
+                        }
+                    }
+
+                    if (!Coinciden(hashGuardado, CalcularHash(claveActual, salGuardada, iteraciones)))
+                    {
+                        transaccion.Rollback();
+                        return false;
+                    }
+
+                    byte[] salNueva = new byte[16];
+                    using (RandomNumberGenerator generador = RandomNumberGenerator.Create())
+                        generador.GetBytes(salNueva);
+
+                    const string actualizar = @"UPDATE u
+                                                SET ClaveHash = @Hash, ClaveSalt = @Salt, ClaveIteraciones = @Iteraciones
+                                                FROM dbo.Usuarios u
+                                                WHERE u.Id = @Id AND u.Perfil = @Perfil AND u.Activo = 1
+                                                  AND EXISTS (SELECT 1 FROM dbo.Medicos m WHERE m.UsuarioId = u.Id AND m.Activo = 1)";
+                    using (SqlCommand comando = new SqlCommand(actualizar, conexion, transaccion))
+                    {
+                        comando.Parameters.Add("@Hash", SqlDbType.VarBinary, 32).Value = CalcularHash(claveNueva, salNueva, IteracionesClave);
+                        comando.Parameters.Add("@Salt", SqlDbType.VarBinary, 16).Value = salNueva;
+                        comando.Parameters.Add("@Iteraciones", SqlDbType.Int).Value = IteracionesClave;
+                        comando.Parameters.Add("@Id", SqlDbType.Int).Value = usuarioId;
+                        comando.Parameters.Add("@Perfil", SqlDbType.TinyInt).Value = (byte)PerfilUsuario.Medico;
+                        if (comando.ExecuteNonQuery() != 1)
+                        {
+                            transaccion.Rollback();
+                            return false;
+                        }
+                    }
+
+                    transaccion.Commit();
+                    return true;
+                }
+            }
+        }
+
         internal int CrearCuentaMedico(Medico medico, string clave, SqlConnection conexion, SqlTransaction transaccion)
         {
-            const int iteraciones = 600000;
             byte[] sal = new byte[16];
             using (RandomNumberGenerator generador = RandomNumberGenerator.Create())
                 generador.GetBytes(sal);
@@ -67,9 +131,9 @@ namespace ClinicaTurnos.Negocio.Datos
             using (SqlCommand comando = new SqlCommand(consulta, conexion, transaccion))
             {
                 comando.Parameters.Add("@Usuario", SqlDbType.NVarChar, 50).Value = medico.NombreUsuario;
-                comando.Parameters.Add("@Hash", SqlDbType.VarBinary, 32).Value = CalcularHash(clave, sal, iteraciones);
+                comando.Parameters.Add("@Hash", SqlDbType.VarBinary, 32).Value = CalcularHash(clave, sal, IteracionesClave);
                 comando.Parameters.Add("@Salt", SqlDbType.VarBinary, 16).Value = sal;
-                comando.Parameters.Add("@Iteraciones", SqlDbType.Int).Value = iteraciones;
+                comando.Parameters.Add("@Iteraciones", SqlDbType.Int).Value = IteracionesClave;
                 comando.Parameters.Add("@Nombre", SqlDbType.NVarChar, 80).Value = medico.Nombre;
                 comando.Parameters.Add("@Apellido", SqlDbType.NVarChar, 80).Value = medico.Apellido;
                 comando.Parameters.Add("@Email", SqlDbType.NVarChar, 254).Value = medico.Email;
