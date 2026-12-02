@@ -38,13 +38,16 @@ namespace ClinicaTurnos.Web
                 foreach (Especialidad especialidad in new EspecialidadNegocio().Listar())
                     listaEspecialidades.Items.Add(new ListItem(Server.HtmlEncode(especialidad.Nombre), especialidad.Id.ToString()));
 
-                if (id == 0 && (ddlHorario.Items.Count == 1 || listaEspecialidades.Items.Count == 0))
-                {
-                    lblMensaje.Text = "Para cargar un médico, primero tiene que haber al menos un horario y una especialidad.";
-                    btnGuardar.Enabled = false;
-                }
                 if (id > 0)
+                {
                     CargarMedico(id);
+                }
+                else
+                {
+                    phFaltaHorario.Visible = ddlHorario.Items.Count == 1;
+                    phFaltaEspecialidad.Visible = listaEspecialidades.Items.Count == 0;
+                    pnlFormulario.Visible = !phFaltaHorario.Visible && !phFaltaEspecialidad.Visible;
+                }
             }
             catch (SqlException)
             {
@@ -91,7 +94,7 @@ namespace ClinicaTurnos.Web
         protected void btnGuardar_Click(object sender, EventArgs e)
         {
             int id = IdEdicion;
-            if (id < 0 || !btnGuardar.Enabled)
+            if (id < 0 || !pnlFormulario.Visible || !btnGuardar.Enabled)
                 return;
 
             int horario;

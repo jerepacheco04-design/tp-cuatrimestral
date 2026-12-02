@@ -98,12 +98,32 @@ namespace ClinicaTurnos.Negocio.Datos
                 throw new InvalidOperationException("No se pudo guardar el diagnóstico de este turno.");
         }
 
+        public void MarcarRevisado(int id, int medicoId)
+        {
+            const string consulta = @"UPDATE dbo.Turnos
+                                     SET Estado = @Revisado
+                                     WHERE Id = @Id AND MedicoId = @MedicoId
+                                       AND Estado IN (@Nuevo, @Reprogramado)
+                                       AND EXISTS (SELECT 1 FROM dbo.Medicos WHERE Id = @MedicoId AND Activo = 1)";
+            using (SqlConnection conexion = new SqlConnection(cadenaConexion))
+            using (SqlCommand comando = new SqlCommand(consulta, conexion))
+            {
+                comando.Parameters.Add("@Id", SqlDbType.Int).Value = id;
+                comando.Parameters.Add("@MedicoId", SqlDbType.Int).Value = medicoId;
+                comando.Parameters.Add("@Revisado", SqlDbType.TinyInt).Value = (byte)EstadoTurno.Revisado;
+                comando.Parameters.Add("@Nuevo", SqlDbType.TinyInt).Value = (byte)EstadoTurno.Nuevo;
+                comando.Parameters.Add("@Reprogramado", SqlDbType.TinyInt).Value = (byte)EstadoTurno.Reprogramado;
+                conexion.Open();
+                comando.ExecuteNonQuery();
+            }
+        }
+
         public bool GuardarConsulta(int id, int medicoId, string observacion, EstadoTurno? estado)
         {
             const string consulta = @"UPDATE dbo.Turnos
                                      SET ObservacionesDiagnostico = COALESCE(@Observacion, ObservacionesDiagnostico),
                                          Estado = COALESCE(@Estado, Estado)
-                                     WHERE Id = @Id AND MedicoId = @MedicoId AND Estado IN (@Nuevo, @Reprogramado)
+                                     WHERE Id = @Id AND MedicoId = @MedicoId AND Estado IN (@Nuevo, @Reprogramado, @Revisado)
                                        AND (@Estado IS NULL OR FechaHora <= @Ahora)
                                        AND EXISTS (SELECT 1 FROM dbo.Medicos WHERE Id = @MedicoId AND Activo = 1)";
             using (SqlConnection conexion = new SqlConnection(cadenaConexion))
@@ -115,6 +135,7 @@ namespace ClinicaTurnos.Negocio.Datos
                 comando.Parameters.Add("@Estado", SqlDbType.TinyInt).Value = estado.HasValue ? (object)(byte)estado.Value : DBNull.Value;
                 comando.Parameters.Add("@Nuevo", SqlDbType.TinyInt).Value = (byte)EstadoTurno.Nuevo;
                 comando.Parameters.Add("@Reprogramado", SqlDbType.TinyInt).Value = (byte)EstadoTurno.Reprogramado;
+                comando.Parameters.Add("@Revisado", SqlDbType.TinyInt).Value = (byte)EstadoTurno.Revisado;
                 comando.Parameters.Add("@Ahora", SqlDbType.DateTime2).Value = DateTime.Now;
                 conexion.Open();
                 return comando.ExecuteNonQuery() == 1;
@@ -162,13 +183,14 @@ namespace ClinicaTurnos.Negocio.Datos
                 @"UPDATE dbo.Turnos
                   SET Estado = @Cancelado
                   WHERE Id = @Id
-                    AND Estado IN (@Nuevo, @Reprogramado)
+                    AND Estado IN (@Nuevo, @Reprogramado, @Revisado)
                     AND FechaHora > @Ahora", conexion))
             {
                 comando.Parameters.Add("@Id", SqlDbType.Int).Value = id;
                 comando.Parameters.Add("@Cancelado", SqlDbType.TinyInt).Value = (byte)EstadoTurno.Cancelado;
                 comando.Parameters.Add("@Nuevo", SqlDbType.TinyInt).Value = (byte)EstadoTurno.Nuevo;
                 comando.Parameters.Add("@Reprogramado", SqlDbType.TinyInt).Value = (byte)EstadoTurno.Reprogramado;
+                comando.Parameters.Add("@Revisado", SqlDbType.TinyInt).Value = (byte)EstadoTurno.Revisado;
                 comando.Parameters.Add("@Ahora", SqlDbType.DateTime2).Value = DateTime.Now;
                 conexion.Open();
                 if (comando.ExecuteNonQuery() == 0)
@@ -222,7 +244,7 @@ namespace ClinicaTurnos.Negocio.Datos
                                         SET FechaHora = @FechaHora, Estado = @Reprogramado
                                         WHERE Id = @Id AND FechaHora = @FechaAnterior
                                           AND FechaHora > @Ahora AND @FechaHora > @Ahora
-                                          AND Estado IN (@Nuevo, @Reprogramado)";
+                                          AND Estado IN (@Nuevo, @Reprogramado, @Revisado)";
                     using (SqlCommand comando = new SqlCommand(consulta, conexion, transaccion))
                     {
                         comando.Parameters.Add("@Id", SqlDbType.Int).Value = turno.Id;
@@ -231,6 +253,7 @@ namespace ClinicaTurnos.Negocio.Datos
                         comando.Parameters.Add("@Ahora", SqlDbType.DateTime2).Value = DateTime.Now;
                         comando.Parameters.Add("@Nuevo", SqlDbType.TinyInt).Value = (byte)EstadoTurno.Nuevo;
                         comando.Parameters.Add("@Reprogramado", SqlDbType.TinyInt).Value = (byte)EstadoTurno.Reprogramado;
+                        comando.Parameters.Add("@Revisado", SqlDbType.TinyInt).Value = (byte)EstadoTurno.Revisado;
                         if (comando.ExecuteNonQuery() == 0)
                             throw new InvalidOperationException("El turno cambió o ya no se puede reprogramar. Volvé al listado.");
                     }

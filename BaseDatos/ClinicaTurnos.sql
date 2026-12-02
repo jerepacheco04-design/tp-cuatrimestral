@@ -218,8 +218,18 @@ BEGIN
         ObservacionesDiagnostico nvarchar(1000) NULL,
         CONSTRAINT FK_Turnos_Pacientes FOREIGN KEY (PacienteId) REFERENCES dbo.Pacientes(Id),
         CONSTRAINT FK_Turnos_MedicosEspecialidades FOREIGN KEY (MedicoId, EspecialidadId) REFERENCES dbo.MedicosEspecialidades(MedicoId, EspecialidadId),
-        CONSTRAINT CK_Turnos_Estado CHECK (Estado BETWEEN 1 AND 5)
+        CONSTRAINT CK_Turnos_EstadoConsulta CHECK (Estado BETWEEN 1 AND 6)
     );
+END
+GO
+IF OBJECT_ID(N'dbo.CK_Turnos_EstadoConsulta', N'C') IS NULL
+BEGIN
+    SET XACT_ABORT ON;
+    BEGIN TRANSACTION;
+    ALTER TABLE dbo.Turnos WITH CHECK ADD CONSTRAINT CK_Turnos_EstadoConsulta CHECK (Estado BETWEEN 1 AND 6);
+    IF OBJECT_ID(N'dbo.CK_Turnos_Estado', N'C') IS NOT NULL
+        ALTER TABLE dbo.Turnos DROP CONSTRAINT CK_Turnos_Estado;
+    COMMIT TRANSACTION;
 END
 GO
 IF COL_LENGTH(N'dbo.Turnos', N'RecepcionistaId') IS NULL

@@ -1,6 +1,7 @@
 using System;
 using System.Data.SqlClient;
 using System.Globalization;
+using System.Web.UI.WebControls;
 using ClinicaTurnos.Negocio;
 
 namespace ClinicaTurnos.Web
@@ -49,6 +50,23 @@ namespace ClinicaTurnos.Web
             lblMensaje.Text = "";
             lblMensaje.CssClass = "aviso";
             CargarAgenda(null);
+        }
+
+        protected void grilla_RowCommand(object sender, GridViewCommandEventArgs e)
+        {
+            if (e.CommandName != "VerConsulta" || !int.TryParse(Convert.ToString(e.CommandArgument), out int turnoId))
+                return;
+
+            try
+            {
+                new TurnoNegocio().MarcarRevisado(turnoId, UsuarioActual.MedicoId.Value);
+                Response.Redirect("ConsultaTurno.aspx?id=" + turnoId);
+            }
+            catch (SqlException)
+            {
+                lblMensaje.CssClass = "aviso";
+                lblMensaje.Text = "No se pudo abrir la consulta.";
+            }
         }
 
         private void CargarAgenda(DateTime? fecha)

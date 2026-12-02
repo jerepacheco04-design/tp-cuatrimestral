@@ -11,11 +11,11 @@
             <asp:Label runat="server" AssociatedControlID="ddlEstado" Text="Estado" />
             <asp:DropDownList ID="ddlEstado" runat="server">
                 <asp:ListItem Text="Todos" Value="" />
-                <asp:ListItem Text="Nuevo" Value="Nuevo" />
-                <asp:ListItem Text="Reprogramado" Value="Reprogramado" />
+                <asp:ListItem Text="Pendiente" Value="Pendiente" />
+                <asp:ListItem Text="Revisado" Value="Revisado" />
+                <asp:ListItem Text="Presente" Value="Cerrado" />
+                <asp:ListItem Text="Ausente" Value="NoAsistio" />
                 <asp:ListItem Text="Cancelado" Value="Cancelado" />
-                <asp:ListItem Text="No asistio" Value="NoAsistio" />
-                <asp:ListItem Text="Cerrado" Value="Cerrado" />
             </asp:DropDownList>
         </div>
         <asp:Button ID="btnBuscar" runat="server" Text="Buscar" OnClick="Filtrar_Click" />

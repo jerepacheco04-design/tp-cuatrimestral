@@ -1,6 +1,6 @@
 <%@ Page Title="Horario de trabajo" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="TurnoTrabajoAlta.aspx.cs" Inherits="ClinicaTurnos.Web.TurnoTrabajoAlta" %>
 <asp:Content ID="contenido" ContentPlaceHolderID="ContenidoPrincipal" runat="server">
-    <a href="TurnosTrabajo.aspx">Volver a horarios de trabajo</a>
+    <a href="<%= UrlVolver %>"><%= DesdeAltaMedico ? "Volver a agregar medico" : "Volver a horarios de trabajo" %></a>
     <h1><asp:Literal ID="litTitulo" runat="server" Text="Agregar horario" /></h1>
     <p>Marcá los días de trabajo y completá el horario de cada uno.</p>
     <asp:Label ID="lblMensaje" runat="server" CssClass="aviso" role="alert" />
@@ -29,7 +29,7 @@
         </div>
         <div class="acciones">
             <asp:Button ID="btnGuardar" runat="server" Text="Guardar" OnClick="btnGuardar_Click" />
-            <a href="TurnosTrabajo.aspx">Cancelar</a>
+            <a href="<%= UrlVolver %>">Cancelar</a>
         </div>
     </asp:Panel>
 </asp:Content>

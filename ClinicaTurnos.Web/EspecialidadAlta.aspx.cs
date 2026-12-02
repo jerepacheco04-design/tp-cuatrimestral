@@ -86,7 +86,7 @@ namespace ClinicaTurnos.Web
                     Session["Mensaje"] = "Especialidad modificada correctamente.";
                 }
 
-                Response.Redirect("Especialidades.aspx");
+                Response.Redirect(UrlVolver);
             }
             catch (ArgumentException ex)
             {
@@ -96,6 +96,11 @@ namespace ClinicaTurnos.Web
             {
                 lblMensaje.Text = "No se pudieron guardar los cambios.";
             }
+        }
+
+        protected string UrlVolver
+        {
+            get { return DesdeAltaMedico ? "MedicoAlta.aspx" : "Especialidades.aspx"; }
         }
 
         private int IdEdicion

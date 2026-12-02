@@ -32,9 +32,9 @@ namespace ClinicaTurnos.Web
                 lblMotivo.Text = Server.HtmlEncode("Motivo: " + turno.MotivoConsulta);
                 lnkHistorial.NavigateUrl = "HistorialPaciente.aspx?turnoId=" + turno.Id;
                 txtObservacion.Text = turno.ObservacionesDiagnostico ?? "";
-                txtObservacion.ReadOnly = !turno.EstaPendiente;
-                btnGuardar.Visible = turno.EstaPendiente;
-                btnCerrar.Visible = btnAusente.Visible = turno.EstaPendiente && turno.FechaHora <= DateTime.Now;
+                txtObservacion.ReadOnly = !turno.EstaAbierto;
+                btnGuardar.Visible = turno.EstaAbierto;
+                btnCerrar.Visible = btnAusente.Visible = turno.EstaAbierto && turno.FechaHora <= DateTime.Now;
             }
             catch (SqlException)
             {

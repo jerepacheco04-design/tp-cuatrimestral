@@ -3,6 +3,12 @@
     <a href="Medicos.aspx">Volver a médicos</a>
     <h1><asp:Literal ID="litTitulo" runat="server" Text="Agregar médico" /></h1>
     <asp:Label ID="lblMensaje" runat="server" CssClass="aviso" role="alert" />
+    <asp:PlaceHolder ID="phFaltaHorario" runat="server" Visible="false">
+        <p>Falta un horario de trabajo. <a href="TurnoTrabajoAlta.aspx?desde=medico">Agregar horario</a></p>
+    </asp:PlaceHolder>
+    <asp:PlaceHolder ID="phFaltaEspecialidad" runat="server" Visible="false">
+        <p>Falta una especialidad. <a href="EspecialidadAlta.aspx?desde=medico">Agregar especialidad</a></p>
+    </asp:PlaceHolder>
     <asp:Panel ID="pnlFormulario" runat="server" DefaultButton="btnGuardar">
         <div class="campo">
             <asp:Label runat="server" AssociatedControlID="txtMatricula" Text="Matrícula" />

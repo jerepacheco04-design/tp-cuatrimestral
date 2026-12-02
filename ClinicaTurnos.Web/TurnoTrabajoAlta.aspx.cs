@@ -79,7 +79,7 @@ namespace ClinicaTurnos.Web
                     Session["Mensaje"] = "Horario modificado correctamente.";
                 }
 
-                Response.Redirect("TurnosTrabajo.aspx");
+                Response.Redirect(UrlVolver);
             }
             catch (ArgumentException ex)
             {
@@ -152,6 +152,11 @@ namespace ClinicaTurnos.Web
             checkDia.Checked = true;
             entradaTexto.Text = franja.HoraEntrada.ToString(@"hh\:mm");
             salidaTexto.Text = franja.HoraSalida.ToString(@"hh\:mm");
+        }
+
+        protected string UrlVolver
+        {
+            get { return DesdeAltaMedico ? "MedicoAlta.aspx" : "TurnosTrabajo.aspx"; }
         }
 
         private int IdEdicion

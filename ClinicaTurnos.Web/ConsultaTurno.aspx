@@ -13,9 +13,9 @@
             <asp:TextBox ID="txtObservacion" runat="server" TextMode="MultiLine" Rows="5" maxlength="1000" />
         </div>
         <asp:Button ID="btnGuardar" runat="server" Text="Guardar observación" OnClick="btnGuardar_Click" />
-        <asp:Button ID="btnCerrar" runat="server" Text="Guardar y cerrar" OnClick="btnCerrar_Click"
-            OnClientClick="return confirm('¿Cerrar esta consulta?');" />
-        <asp:Button ID="btnAusente" runat="server" Text="Marcar No asistió" OnClick="btnAusente_Click"
+        <asp:Button ID="btnCerrar" runat="server" Text="Guardar y marcar presente" OnClick="btnCerrar_Click"
+            OnClientClick="return confirm('¿Marcar al paciente como presente y cerrar la consulta?');" />
+        <asp:Button ID="btnAusente" runat="server" Text="Marcar ausente" OnClick="btnAusente_Click"
             OnClientClick="return confirm('¿Marcar que el paciente no asistió?');" />
     </asp:Panel>
 </asp:Content>

@@ -109,7 +109,9 @@ namespace ClinicaTurnos.Web
                     turnos = turnos.Where(turno => turno.FechaHora.Date == fecha);
 
                 EstadoTurno estado;
-                if (Enum.TryParse(ddlEstado.SelectedValue, out estado))
+                if (ddlEstado.SelectedValue == "Pendiente")
+                    turnos = turnos.Where(turno => turno.EstaPendiente);
+                else if (Enum.TryParse(ddlEstado.SelectedValue, out estado))
                     turnos = turnos.Where(turno => turno.Estado == estado);
 
                 grilla.DataSource = turnos.ToList();

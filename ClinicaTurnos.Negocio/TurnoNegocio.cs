@@ -56,6 +56,12 @@ namespace ClinicaTurnos.Negocio
                 .OrderByDescending(turno => turno.FechaHora).ThenByDescending(turno => turno.Id).ToList();
         }
 
+        public void MarcarRevisado(int id, int medicoId)
+        {
+            ValidarId(id);
+            datos.MarcarRevisado(id, medicoId);
+        }
+
         public void GuardarObservacion(int id, int medicoId, string observacion)
         {
             GuardarConsulta(id, medicoId, ValidarObservacion(observacion), null);

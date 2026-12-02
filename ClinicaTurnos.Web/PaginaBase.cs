@@ -18,6 +18,11 @@ namespace ClinicaTurnos.Web
         protected virtual bool EsPaginaMedico { get { return false; } }
         protected virtual bool PermiteMedico { get { return EsPaginaMedico; } }
 
+        protected bool DesdeAltaMedico
+        {
+            get { return Request.QueryString["desde"] == "medico" && Request.QueryString["id"] == null; }
+        }
+
         protected override void OnInit(EventArgs e)
         {
             Response.Cache.SetCacheability(HttpCacheability.NoCache);
@@ -91,6 +96,11 @@ namespace ClinicaTurnos.Web
 
             if (usuario.Perfil != PerfilUsuario.Recepcionista)
                 return false;
+
+            if (DesdeAltaMedico &&
+                (string.Equals(ruta, "~/EspecialidadAlta.aspx", StringComparison.OrdinalIgnoreCase) ||
+                 string.Equals(ruta, "~/TurnoTrabajoAlta.aspx", StringComparison.OrdinalIgnoreCase)))
+                return true;
 
             string[] paginasRecepcion =
             {

@@ -11,7 +11,7 @@
     </asp:Panel>
     <asp:Label ID="lblMensaje" runat="server" CssClass="aviso" role="status" />
     <div class="tabla-contenedor">
-        <asp:GridView ID="grilla" runat="server" CssClass="tabla" AutoGenerateColumns="false" EmptyDataText="No tenés turnos asignados.">
+        <asp:GridView ID="grilla" runat="server" CssClass="tabla" AutoGenerateColumns="false" EmptyDataText="No tenés turnos asignados." OnRowCommand="grilla_RowCommand">
             <Columns>
                 <asp:BoundField DataField="Id" HeaderText="Número" />
                 <asp:BoundField DataField="FechaHora" HeaderText="Fecha y hora" DataFormatString="{0:dd/MM/yyyy HH:mm}" />
@@ -25,7 +25,8 @@
                 <asp:BoundField DataField="MotivoConsulta" HeaderText="Motivo" />
                 <asp:TemplateField HeaderText="Consulta">
                     <ItemTemplate>
-                        <asp:HyperLink runat="server" Text="Ver consulta" NavigateUrl='<%# "ConsultaTurno.aspx?id=" + Eval("Id") %>' />
+                        <asp:LinkButton runat="server" Text="Ver consulta" CommandName="VerConsulta"
+                            CommandArgument='<%# Eval("Id") %>' CausesValidation="false" />
                     </ItemTemplate>
                 </asp:TemplateField>
             </Columns>
