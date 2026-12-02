@@ -43,18 +43,21 @@ namespace ClinicaTurnos.Negocio
             if (medico.Especialidades == null || medico.Especialidades.Count == 0)
                 throw new ArgumentException("Seleccioná al menos una especialidad.");
 
-            medico.NombreUsuario = (medico.NombreUsuario ?? "").Trim();
-            if (medico.NombreUsuario.Length > 0 || !string.IsNullOrEmpty(clave))
-            {
-                if (!Regex.IsMatch(medico.NombreUsuario, @"^[a-zA-Z0-9._-]{3,50}$"))
-                    throw new ArgumentException("Ingresá de 3 a 50 caracteres para el usuario. Usá letras, números, punto, guion o guion bajo.");
-                if (string.IsNullOrWhiteSpace(clave) || clave.Length < 12 || clave.Length > 100)
-                    throw new ArgumentException("La contraseña del médico debe tener entre 12 y 100 caracteres.");
-            }
+            if (!string.IsNullOrEmpty(clave) && (string.IsNullOrWhiteSpace(clave) || clave.Length < 12 || clave.Length > 100))
+                throw new ArgumentException("La contraseña del medico debe tener entre 12 y 100 caracteres.");
+
+            MedicoDatos datos = new MedicoDatos();
+            if (datos.ExisteCorreo(medico.Email, medico.Id))
+                throw new ArgumentException("Ya existe un medico con ese correo.");
 
             try
             {
-                new MedicoDatos().Guardar(medico, clave);
+                datos.Guardar(medico, clave);
+            }
+            catch (SqlException ex) when ((ex.Number == 2627 || ex.Number == 2601) &&
+                ex.Message.Contains("UX_Medicos_CorreoIngreso"))
+            {
+                throw new ArgumentException("Ya existe un medico con ese correo.");
             }
             catch (SqlException ex) when (ex.Number == 2627 || ex.Number == 2601)
             {

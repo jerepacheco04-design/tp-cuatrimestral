@@ -6,15 +6,15 @@ namespace ClinicaTurnos.Negocio
 {
     public class UsuarioNegocio
     {
-        public Usuario IniciarSesion(string nombreUsuario, string clave)
+        public Usuario IniciarSesion(string identificador, string clave)
         {
-            nombreUsuario = (nombreUsuario ?? "").Trim();
-            if (nombreUsuario.Length == 0 || string.IsNullOrWhiteSpace(clave))
+            identificador = (identificador ?? "").Trim();
+            if (identificador.Length == 0 || string.IsNullOrWhiteSpace(clave))
                 throw new ArgumentException("Ingresá el usuario y la contraseña.");
 
-            if (nombreUsuario.Length > 50 || clave.Length > 100)
+            if (identificador.Length > 254 || clave.Length > 100)
                 return null;
-            return new UsuarioDatos().Autenticar(nombreUsuario, clave);
+            return new UsuarioDatos().Autenticar(identificador, clave);
         }
 
         public void CambiarClave(Usuario usuario, string claveActual, string claveNueva)

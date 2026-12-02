@@ -3,8 +3,8 @@
     <asp:Panel ID="pnlLogin" runat="server">
         <h1>Iniciar sesión</h1>
         <div class="campo">
-            <asp:Label ID="lblUsuario" runat="server" AssociatedControlID="txtUsuario">Usuario</asp:Label>
-            <asp:TextBox ID="txtUsuario" runat="server" MaxLength="50" />
+            <asp:Label ID="lblUsuario" runat="server" AssociatedControlID="txtUsuario">Usuario o correo</asp:Label>
+            <asp:TextBox ID="txtUsuario" runat="server" MaxLength="254" autocomplete="username" />
         </div>
         <div class="campo">
             <asp:Label ID="lblClave" runat="server" AssociatedControlID="txtClave">Contraseña</asp:Label>

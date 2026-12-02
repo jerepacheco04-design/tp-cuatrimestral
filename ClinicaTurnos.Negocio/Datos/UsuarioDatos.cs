@@ -14,44 +14,48 @@ namespace ClinicaTurnos.Negocio.Datos
 
         private readonly string cadenaConexion = ConfigurationManager.ConnectionStrings["ClinicaTurnos"].ConnectionString;
 
-        public Usuario Autenticar(string nombreUsuario, string clave)
+        public Usuario Autenticar(string identificador, string clave)
         {
             const string consulta = @"SELECT u.Id, u.NombreUsuario, COALESCE(m.Nombre, u.Nombre) AS Nombre,
                                             COALESCE(m.Apellido, u.Apellido) AS Apellido, COALESCE(m.Email, u.Email) AS Email,
                                             u.Perfil, u.Activo, u.ClaveHash, u.ClaveSalt, u.ClaveIteraciones, m.Id AS MedicoId
                                      FROM dbo.Usuarios u LEFT JOIN dbo.Medicos m ON m.UsuarioId = u.Id AND m.Activo = 1
-                                     WHERE u.NombreUsuario = @NombreUsuario";
+                                     WHERE u.Activo = 1 AND
+                                         ((u.Perfil = @Medico AND m.CorreoIngreso = @Identificador)
+                                          OR (u.Perfil <> @Medico AND u.NombreUsuario = @Identificador))";
 
             using (SqlConnection conexion = new SqlConnection(cadenaConexion))
             using (SqlCommand comando = new SqlCommand(consulta, conexion))
             {
-                comando.Parameters.Add("@NombreUsuario", SqlDbType.NVarChar, 50).Value = nombreUsuario;
+                comando.Parameters.Add("@Identificador", SqlDbType.NVarChar, 254).Value = identificador;
+                comando.Parameters.Add("@Medico", SqlDbType.TinyInt).Value = (byte)PerfilUsuario.Medico;
                 conexion.Open();
                 using (SqlDataReader lector = comando.ExecuteReader())
                 {
-                    if (!lector.Read() || !(bool)lector["Activo"])
-                        return null;
-
-                    byte[] hashGuardado = (byte[])lector["ClaveHash"];
-                    byte[] sal = (byte[])lector["ClaveSalt"];
-                    int iteraciones = lector["ClaveIteraciones"] == DBNull.Value ? 0 : (int)lector["ClaveIteraciones"];
-                    PerfilUsuario perfil = (PerfilUsuario)Convert.ToInt32(lector["Perfil"]);
-                    int? medicoId = lector["MedicoId"] == DBNull.Value ? (int?)null : (int)lector["MedicoId"];
-                    if ((perfil == PerfilUsuario.Medico && !medicoId.HasValue) ||
-                        !Coinciden(hashGuardado, CalcularHash(clave, sal, iteraciones)))
-                        return null;
-
-                    return new Usuario
+                    Usuario usuario = null;
+                    while (lector.Read())
                     {
-                        Id = (int)lector["Id"],
-                        NombreUsuario = (string)lector["NombreUsuario"],
-                        Nombre = (string)lector["Nombre"],
-                        Apellido = (string)lector["Apellido"],
-                        Email = (string)lector["Email"],
-                        Perfil = perfil,
-                        MedicoId = medicoId,
-                        Activo = (bool)lector["Activo"]
-                    };
+                        byte[] hashGuardado = (byte[])lector["ClaveHash"];
+                        byte[] sal = (byte[])lector["ClaveSalt"];
+                        int iteraciones = lector["ClaveIteraciones"] == DBNull.Value ? 0 : (int)lector["ClaveIteraciones"];
+                        if (!Coinciden(hashGuardado, CalcularHash(clave, sal, iteraciones)))
+                            continue;
+                        if (usuario != null)
+                            return null;
+
+                        usuario = new Usuario
+                        {
+                            Id = (int)lector["Id"],
+                            NombreUsuario = (string)lector["NombreUsuario"],
+                            Nombre = (string)lector["Nombre"],
+                            Apellido = (string)lector["Apellido"],
+                            Email = (string)lector["Email"],
+                            Perfil = (PerfilUsuario)Convert.ToInt32(lector["Perfil"]),
+                            MedicoId = lector["MedicoId"] == DBNull.Value ? (int?)null : (int)lector["MedicoId"],
+                            Activo = true
+                        };
+                    }
+                    return usuario;
                 }
             }
         }
@@ -130,7 +134,7 @@ namespace ClinicaTurnos.Negocio.Datos
                                      VALUES (@Usuario, @Hash, @Salt, @Iteraciones, @Nombre, @Apellido, @Email, @Perfil)";
             using (SqlCommand comando = new SqlCommand(consulta, conexion, transaccion))
             {
-                comando.Parameters.Add("@Usuario", SqlDbType.NVarChar, 50).Value = medico.NombreUsuario;
+                comando.Parameters.Add("@Usuario", SqlDbType.NVarChar, 50).Value = "medico-" + Guid.NewGuid().ToString("N");
                 comando.Parameters.Add("@Hash", SqlDbType.VarBinary, 32).Value = CalcularHash(clave, sal, IteracionesClave);
                 comando.Parameters.Add("@Salt", SqlDbType.VarBinary, 16).Value = sal;
                 comando.Parameters.Add("@Iteraciones", SqlDbType.Int).Value = IteracionesClave;

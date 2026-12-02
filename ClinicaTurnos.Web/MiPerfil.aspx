@@ -2,7 +2,7 @@
 <asp:Content ID="contenido" ContentPlaceHolderID="ContenidoPrincipal" runat="server">
     <a href="MiAgenda.aspx">Volver a mi agenda</a>
     <h1>Mi perfil</h1>
-    <p>Usuario: <asp:Label ID="lblUsuario" runat="server" /></p>
+    <p>Correo: <asp:Label ID="lblUsuario" runat="server" /></p>
     <h2>Cambiar contraseña</h2>
     <asp:Label ID="lblMensaje" runat="server" CssClass="aviso" role="status" />
     <asp:Panel ID="pnlFormulario" runat="server" DefaultButton="btnCambiar">

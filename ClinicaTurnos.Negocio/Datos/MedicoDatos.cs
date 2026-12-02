@@ -70,6 +70,19 @@ namespace ClinicaTurnos.Negocio.Datos
             return medicos;
         }
 
+        public bool ExisteCorreo(string correo, int id)
+        {
+            const string consulta = "SELECT COUNT(*) FROM dbo.Medicos WHERE CorreoIngreso = @Correo AND Id <> @Id";
+            using (SqlConnection conexion = new SqlConnection(cadenaConexion))
+            using (SqlCommand comando = new SqlCommand(consulta, conexion))
+            {
+                comando.Parameters.Add("@Correo", SqlDbType.NVarChar, 254).Value = correo;
+                comando.Parameters.Add("@Id", SqlDbType.Int).Value = id;
+                conexion.Open();
+                return (int)comando.ExecuteScalar() > 0;
+            }
+        }
+
         public void Guardar(Medico medico, string clave)
         {
             using (SqlConnection conexion = new SqlConnection(cadenaConexion))
@@ -100,7 +113,7 @@ namespace ClinicaTurnos.Negocio.Datos
                         }
                     }
                     ActualizarEspecialidades(medico, id, conexion, transaccion);
-                    if (medico.NombreUsuario.Length > 0)
+                    if (!string.IsNullOrEmpty(clave))
                         CrearAcceso(medico, id, clave, conexion, transaccion);
                     transaccion.Commit();
                     medico.Id = id;

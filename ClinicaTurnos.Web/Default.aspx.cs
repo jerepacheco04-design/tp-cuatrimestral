@@ -38,7 +38,7 @@ namespace ClinicaTurnos.Web
                 Usuario usuario = new UsuarioNegocio().IniciarSesion(txtUsuario.Text, txtClave.Text);
                 if (usuario == null)
                 {
-                    lblMensaje.Text = "El usuario o la contraseña no son correctos.";
+                    lblMensaje.Text = "Datos de acceso incorrectos.";
                     return;
                 }
 

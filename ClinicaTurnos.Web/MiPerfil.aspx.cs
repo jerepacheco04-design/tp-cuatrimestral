@@ -11,7 +11,7 @@ namespace ClinicaTurnos.Web
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!IsPostBack)
-                lblUsuario.Text = Server.HtmlEncode(UsuarioActual.NombreUsuario);
+                lblUsuario.Text = Server.HtmlEncode(UsuarioActual.Email);
         }
 
         protected void btnCambiar_Click(object sender, EventArgs e)

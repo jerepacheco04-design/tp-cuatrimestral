@@ -68,7 +68,7 @@ namespace ClinicaTurnos.Web
             txtEmail.Text = medico.Email;
             pnlAcceso.Visible = string.IsNullOrEmpty(medico.NombreUsuario);
             if (!pnlAcceso.Visible)
-                lblAcceso.Text = "Usuario: " + Server.HtmlEncode(medico.NombreUsuario);
+                lblAcceso.Text = "Acceso habilitado";
 
             string horarioId = medico.TurnoTrabajo.Id.ToString();
             if (ddlHorario.Items.FindByValue(horarioId) == null)
@@ -103,7 +103,6 @@ namespace ClinicaTurnos.Web
                 Nombre = txtNombre.Text,
                 Apellido = txtApellido.Text,
                 Email = txtEmail.Text,
-                NombreUsuario = pnlAcceso.Visible ? txtUsuarioMedico.Text : null,
                 TurnoTrabajo = new TurnoTrabajo { Id = horario },
                 Especialidades = listaEspecialidades.Items.Cast<ListItem>()
                     .Where(opcion => opcion.Selected)

@@ -246,3 +246,17 @@ GO
 IF COL_LENGTH(N'dbo.MedicosEspecialidades', N'Activo') IS NULL
     ALTER TABLE dbo.MedicosEspecialidades ADD Activo bit NOT NULL CONSTRAINT DF_MedicosEspecialidades_Activo DEFAULT (1);
 GO
+SET QUOTED_IDENTIFIER ON;
+SET ANSI_NULLS ON;
+SET ANSI_PADDING ON;
+SET ANSI_WARNINGS ON;
+SET ARITHABORT ON;
+SET CONCAT_NULL_YIELDS_NULL ON;
+SET NUMERIC_ROUNDABORT OFF;
+GO
+IF COL_LENGTH(N'dbo.Medicos', N'CorreoIngreso') IS NULL
+    ALTER TABLE dbo.Medicos ADD CorreoIngreso AS (LTRIM(RTRIM(Email)) COLLATE Latin1_General_100_CI_AS) PERSISTED;
+GO
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE object_id = OBJECT_ID(N'dbo.Medicos') AND name = N'UX_Medicos_CorreoIngreso')
+    CREATE UNIQUE INDEX UX_Medicos_CorreoIngreso ON dbo.Medicos(CorreoIngreso);
+GO
