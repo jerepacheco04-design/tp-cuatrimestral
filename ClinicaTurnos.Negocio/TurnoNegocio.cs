@@ -93,10 +93,10 @@ namespace ClinicaTurnos.Negocio
                 medico.Especialidades.Exists(especialidad => especialidad.Id == especialidadId && especialidad.Activo));
         }
 
-        public List<TurnoOpcion> Sugerir(int pacienteId, int especialidadId)
+        public List<TurnoOpcion> Sugerir(int pacienteId, int especialidadId, int medicoId)
         {
             DateTime hoy = DateTime.Today;
-            return BuscarHorarios(pacienteId, especialidadId, 0, hoy, hoy.AddDays(14), 0)
+            return BuscarHorarios(pacienteId, especialidadId, medicoId, hoy, hoy.AddDays(14), 0)
                 .Take(3).ToList();
         }
 

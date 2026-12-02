@@ -13,23 +13,23 @@
             <asp:Label runat="server" AssociatedControlID="ddlEspecialidad" Text="Especialidad" />
             <asp:DropDownList ID="ddlEspecialidad" runat="server" AutoPostBack="true" OnSelectedIndexChanged="ddlEspecialidad_SelectedIndexChanged" />
         </div>
-        <asp:Panel ID="pnlSugerencias" runat="server" CssClass="campo" Visible="false">
-            <asp:Label runat="server" AssociatedControlID="ddlSugerencia" Text="Horarios sugeridos" />
-            <asp:DropDownList ID="ddlSugerencia" runat="server" />
-            <asp:Button ID="btnUsarSugerencia" runat="server" Text="Usar sugerencia" CausesValidation="false" OnClick="btnUsarSugerencia_Click" />
-        </asp:Panel>
         <div class="campo">
             <asp:Label runat="server" AssociatedControlID="ddlMedico" Text="Médico" />
-            <asp:DropDownList ID="ddlMedico" runat="server" AutoPostBack="true" OnSelectedIndexChanged="ActualizarHorarios" />
+            <asp:DropDownList ID="ddlMedico" runat="server" Enabled="false" AutoPostBack="true" OnSelectedIndexChanged="ddlMedico_SelectedIndexChanged" />
         </div>
         <div class="campo">
             <asp:Label runat="server" AssociatedControlID="txtFecha" Text="Fecha" />
-            <asp:TextBox ID="txtFecha" runat="server" TextMode="Date" AutoPostBack="true" OnTextChanged="ActualizarHorarios" />
+            <asp:TextBox ID="txtFecha" runat="server" TextMode="Date" Enabled="false" AutoPostBack="true" OnTextChanged="ActualizarHorarios" />
         </div>
         <div class="campo">
             <asp:Label runat="server" AssociatedControlID="ddlHora" Text="Hora de inicio" />
             <asp:DropDownList ID="ddlHora" runat="server" />
         </div>
+        <asp:Panel ID="pnlSugerencias" runat="server" CssClass="campo" Visible="false">
+            <asp:Label runat="server" AssociatedControlID="ddlSugerencia" Text="Sugerencias del medico" />
+            <asp:DropDownList ID="ddlSugerencia" runat="server" />
+            <asp:Button ID="btnUsarSugerencia" runat="server" Text="Usar sugerencia" CausesValidation="false" OnClick="btnUsarSugerencia_Click" />
+        </asp:Panel>
         <div class="campo">
             <asp:Label runat="server" AssociatedControlID="txtMotivo" Text="Motivo de consulta" />
             <asp:TextBox ID="txtMotivo" runat="server" TextMode="MultiLine" Rows="3" maxlength="500" />

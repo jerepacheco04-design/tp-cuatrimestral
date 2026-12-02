@@ -98,7 +98,10 @@ namespace ClinicaTurnos.Web
         {
             ddlMedico.Items.Clear();
             ddlMedico.Items.Add(new ListItem("Seleccioná un médico", ""));
+            ddlMedico.Enabled = false;
+            txtFecha.Enabled = false;
             ReiniciarHoras();
+            ddlSugerencia.Items.Clear();
             pnlSugerencias.Visible = false;
             int especialidad = LeerId(ddlEspecialidad);
             if (especialidad == 0)
@@ -108,10 +111,9 @@ namespace ClinicaTurnos.Web
             {
                 foreach (Medico medico in negocio.ListarMedicos(especialidad))
                     ddlMedico.Items.Add(new ListItem(medico.Apellido + ", " + medico.Nombre, medico.Id.ToString()));
-                if (ddlMedico.Items.Count == 1)
+                ddlMedico.Enabled = ddlMedico.Items.Count > 1;
+                if (!ddlMedico.Enabled)
                     lblMensaje.Text = "Todavía no hay médicos para esta especialidad.";
-                else
-                    CargarSugerencias();
             }
             catch (SqlException)
             {
@@ -125,12 +127,13 @@ namespace ClinicaTurnos.Web
             pnlSugerencias.Visible = false;
             int paciente = LeerId(ddlPaciente);
             int especialidad = LeerId(ddlEspecialidad);
-            if (TurnoId != 0 || paciente == 0 || especialidad == 0)
+            int medico = LeerId(ddlMedico);
+            if (TurnoId != 0 || paciente == 0 || especialidad == 0 || medico == 0)
                 return;
 
             try
             {
-                foreach (TurnoOpcion opcion in negocio.Sugerir(paciente, especialidad))
+                foreach (TurnoOpcion opcion in negocio.Sugerir(paciente, especialidad, medico))
                 {
                     string texto = opcion.FechaHora.ToString("dd/MM/yyyy HH:mm") + " – " + opcion.Medico.Apellido + ", " + opcion.Medico.Nombre;
                     string valor = opcion.Medico.Id + "|" + opcion.FechaHora.ToString(FormatoSugerencia, CultureInfo.InvariantCulture);
@@ -148,11 +151,10 @@ namespace ClinicaTurnos.Web
         {
             string[] valor = ddlSugerencia.SelectedValue.Split('|');
             DateTime fecha;
-            if (TurnoId != 0 || valor.Length != 2 || ddlMedico.Items.FindByValue(valor[0]) == null ||
+            if (TurnoId != 0 || valor.Length != 2 || ddlMedico.SelectedValue != valor[0] ||
                 !DateTime.TryParseExact(valor[1], FormatoSugerencia, CultureInfo.InvariantCulture, DateTimeStyles.None, out fecha))
                 return;
 
-            ddlMedico.SelectedValue = valor[0];
             txtFecha.Text = fecha.ToString(FormatoFecha, CultureInfo.InvariantCulture);
             string hora = fecha.ToString(FormatoHora, CultureInfo.InvariantCulture);
             CargarHoras(hora);
@@ -161,6 +163,12 @@ namespace ClinicaTurnos.Web
                 lblMensaje.Text = "Ese horario ya no está disponible.";
                 CargarSugerencias();
             }
+        }
+
+        protected void ddlMedico_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            CargarHoras();
+            CargarSugerencias();
         }
 
         protected void ActualizarHorarios(object sender, EventArgs e)
@@ -181,6 +189,7 @@ namespace ClinicaTurnos.Web
             int paciente = LeerId(ddlPaciente);
             int especialidad = LeerId(ddlEspecialidad);
             int medico = LeerId(ddlMedico);
+            txtFecha.Enabled = medico > 0;
             DateTime fecha;
             if (paciente == 0 || especialidad == 0 || medico == 0 ||
                 !DateTime.TryParseExact(txtFecha.Text, FormatoFecha, CultureInfo.InvariantCulture, DateTimeStyles.None, out fecha))
