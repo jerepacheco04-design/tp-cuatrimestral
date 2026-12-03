@@ -10,6 +10,7 @@ namespace ClinicaTurnos.Web
         protected global::System.Web.UI.WebControls.HyperLink linkEspecialidades;
         protected global::System.Web.UI.WebControls.HyperLink linkHorarios;
         protected global::System.Web.UI.WebControls.HyperLink linkMedicos;
+        protected global::System.Web.UI.WebControls.HyperLink linkRecepcionistas;
         protected global::System.Web.UI.WebControls.HyperLink linkTurnos;
         protected global::System.Web.UI.WebControls.HyperLink lnkMiAgenda;
         protected global::System.Web.UI.WebControls.HyperLink lnkMiPerfil;

@@ -1,6 +1,6 @@
 <%@ Page Title="Mi perfil" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="MiPerfil.aspx.cs" Inherits="ClinicaTurnos.Web.MiPerfil" %>
 <asp:Content ID="contenido" ContentPlaceHolderID="ContenidoPrincipal" runat="server">
-    <a href="MiAgenda.aspx">Volver a mi agenda</a>
+    <a href="Default.aspx">Volver al inicio</a>
     <h1>Mi perfil</h1>
     <p>Correo: <asp:Label ID="lblUsuario" runat="server" /></p>
     <h2>Cambiar contraseña</h2>

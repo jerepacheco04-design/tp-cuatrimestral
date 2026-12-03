@@ -17,6 +17,7 @@
                 <asp:HyperLink ID="linkEspecialidades" runat="server" NavigateUrl="~/Especialidades.aspx" Text="Especialidades" />
                 <asp:HyperLink ID="linkHorarios" runat="server" NavigateUrl="~/TurnosTrabajo.aspx" Text="Horarios de trabajo" />
                 <asp:HyperLink ID="linkMedicos" runat="server" NavigateUrl="~/Medicos.aspx" Text="Médicos" />
+                <asp:HyperLink ID="linkRecepcionistas" runat="server" NavigateUrl="~/Recepcionistas.aspx" Text="Recepcionistas" />
                 <asp:HyperLink ID="linkTurnos" runat="server" NavigateUrl="~/Turnos.aspx" Text="Turnos" />
                 <asp:HyperLink ID="lnkMiAgenda" runat="server" NavigateUrl="~/MiAgenda.aspx" Text="Mi agenda" />
                 <asp:HyperLink ID="lnkMiPerfil" runat="server" NavigateUrl="~/MiPerfil.aspx" Text="Mi perfil" />

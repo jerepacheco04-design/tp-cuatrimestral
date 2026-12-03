@@ -110,7 +110,8 @@ namespace ClinicaTurnos.Web
                 "~/MedicoAlta.aspx",
                 "~/Turnos.aspx",
                 "~/TurnoAlta.aspx",
-                "~/HistorialPaciente.aspx"
+                "~/HistorialPaciente.aspx",
+                "~/MiPerfil.aspx"
             };
 
             foreach (string pagina in paginasRecepcion)

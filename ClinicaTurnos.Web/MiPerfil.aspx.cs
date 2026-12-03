@@ -6,8 +6,6 @@ namespace ClinicaTurnos.Web
 {
     public partial class MiPerfil : PaginaBase
     {
-        protected override bool EsPaginaMedico { get { return true; } }
-
         protected void Page_Load(object sender, EventArgs e)
         {
             if (!IsPostBack)
