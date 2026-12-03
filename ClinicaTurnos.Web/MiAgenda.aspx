@@ -6,8 +6,23 @@
             <asp:Label runat="server" AssociatedControlID="txtFecha" Text="Fecha" />
             <asp:TextBox ID="txtFecha" runat="server" TextMode="Date" />
         </div>
+        <div class="campo">
+            <asp:Label runat="server" AssociatedControlID="ddlEstado" Text="Estado" />
+            <asp:DropDownList ID="ddlEstado" runat="server" AutoPostBack="true" OnSelectedIndexChanged="Filtrar_Click">
+                <asp:ListItem Text="Pendientes" Value="Pendiente" />
+                <asp:ListItem Text="Revisados" Value="Revisado" />
+                <asp:ListItem Text="Todos" Value="" />
+            </asp:DropDownList>
+        </div>
+        <div class="campo">
+            <asp:Label runat="server" AssociatedControlID="ddlOrden" Text="Orden" />
+            <asp:DropDownList ID="ddlOrden" runat="server" AutoPostBack="true" OnSelectedIndexChanged="Filtrar_Click">
+                <asp:ListItem Text="Mas antiguo primero" Value="Antiguo" />
+                <asp:ListItem Text="Mas reciente primero" Value="Reciente" />
+            </asp:DropDownList>
+        </div>
         <asp:Button ID="btnBuscar" runat="server" Text="Buscar" OnClick="Filtrar_Click" />
-        <asp:Button ID="btnLimpiar" runat="server" Text="Limpiar" OnClick="Limpiar_Click" />
+        <asp:Button ID="btnHoy" runat="server" Text="Pendientes de hoy" OnClick="PendientesHoy_Click" />
     </asp:Panel>
     <asp:Label ID="lblMensaje" runat="server" CssClass="aviso" role="status" />
     <div class="tabla-contenedor">

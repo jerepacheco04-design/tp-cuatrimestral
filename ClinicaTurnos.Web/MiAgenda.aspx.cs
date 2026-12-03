@@ -1,7 +1,10 @@
 using System;
+using System.Collections.Generic;
 using System.Data.SqlClient;
 using System.Globalization;
+using System.Linq;
 using System.Web.UI.WebControls;
+using ClinicaTurnos.Dominio;
 using ClinicaTurnos.Negocio;
 
 namespace ClinicaTurnos.Web
@@ -20,7 +23,7 @@ namespace ClinicaTurnos.Web
                 lblMensaje.CssClass = "aviso exito";
                 Session.Remove("Mensaje");
             }
-            CargarAgenda(null);
+            MostrarPendientesHoy();
         }
 
         protected void Filtrar_Click(object sender, EventArgs e)
@@ -44,12 +47,20 @@ namespace ClinicaTurnos.Web
             CargarAgenda(fecha.Date);
         }
 
-        protected void Limpiar_Click(object sender, EventArgs e)
+        protected void PendientesHoy_Click(object sender, EventArgs e)
         {
-            txtFecha.Text = "";
             lblMensaje.Text = "";
             lblMensaje.CssClass = "aviso";
-            CargarAgenda(null);
+            MostrarPendientesHoy();
+        }
+
+        private void MostrarPendientesHoy()
+        {
+            DateTime hoy = DateTime.Today;
+            txtFecha.Text = hoy.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+            ddlEstado.SelectedValue = "Pendiente";
+            ddlOrden.SelectedValue = "Antiguo";
+            CargarAgenda(hoy);
         }
 
         protected void grilla_RowCommand(object sender, GridViewCommandEventArgs e)
@@ -73,7 +84,16 @@ namespace ClinicaTurnos.Web
         {
             try
             {
-                grilla.DataSource = new TurnoNegocio().ListarDelMedico(UsuarioActual.MedicoId.Value, fecha);
+                IEnumerable<Turno> turnos = new TurnoNegocio().ListarDelMedico(UsuarioActual.MedicoId.Value, fecha);
+                if (ddlEstado.SelectedValue == "Pendiente")
+                    turnos = turnos.Where(turno => turno.EstaPendiente);
+                else if (ddlEstado.SelectedValue == "Revisado")
+                    turnos = turnos.Where(turno => turno.Estado == EstadoTurno.Revisado);
+
+                if (ddlOrden.SelectedValue == "Reciente")
+                    turnos = turnos.OrderByDescending(turno => turno.FechaHora).ThenByDescending(turno => turno.Id);
+
+                grilla.DataSource = turnos;
                 grilla.DataBind();
             }
             catch (SqlException)
