@@ -167,8 +167,23 @@ namespace ClinicaTurnos.Web
 
         protected void ddlMedico_SelectedIndexChanged(object sender, EventArgs e)
         {
-            CargarHoras();
             CargarSugerencias();
+            if (LeerId(ddlPaciente) > 0 && LeerId(ddlEspecialidad) > 0 && string.IsNullOrWhiteSpace(txtFecha.Text))
+            {
+                if (ddlSugerencia.Items.Count > 0)
+                {
+                    string[] valor = ddlSugerencia.Items[0].Value.Split('|');
+                    DateTime primeraFecha;
+                    if (valor.Length == 2 && valor[0] == ddlMedico.SelectedValue &&
+                        DateTime.TryParseExact(valor[1], FormatoSugerencia, CultureInfo.InvariantCulture, DateTimeStyles.None, out primeraFecha))
+                        txtFecha.Text = primeraFecha.ToString(FormatoFecha, CultureInfo.InvariantCulture);
+                }
+                else if (string.IsNullOrEmpty(lblMensaje.Text))
+                {
+                    lblMensaje.Text = "No se encontraron horarios próximos. Podés probar otra fecha.";
+                }
+            }
+            CargarHoras();
         }
 
         protected void ActualizarHorarios(object sender, EventArgs e)
