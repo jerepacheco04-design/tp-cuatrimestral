@@ -19,3 +19,9 @@ input[type=submit] { padding: 5px 12px; cursor: pointer; }
 .aviso { display: block; margin: 12px 0; }
 .aviso:empty { display: none; }
 .exito { color: #176024; }
+.confirmacion { box-sizing: border-box; width: min(420px, calc(100% - 32px)); padding: 20px; border: 1px solid #aaa; border-radius: 5px; }
+.confirmacion::backdrop { background: rgba(0, 0, 0, .35); }
+.confirmacion h2 { font-size: 18px; margin: 0 0 12px; }
+.confirmacion p { margin: 0; }
+.confirmacion .acciones { display: flex; justify-content: flex-end; gap: 8px; }
+.confirmacion button { padding: 5px 12px; cursor: pointer; }

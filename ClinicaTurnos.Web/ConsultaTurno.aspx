@@ -14,8 +14,8 @@
         </div>
         <asp:Button ID="btnGuardar" runat="server" Text="Guardar observación" OnClick="btnGuardar_Click" />
         <asp:Button ID="btnCerrar" runat="server" Text="Guardar y marcar presente" OnClick="btnCerrar_Click"
-            OnClientClick="return confirm('¿Marcar al paciente como presente y cerrar la consulta?');" />
+            OnClientClick="if (!pedirConfirmacion(this, '¿Marcar al paciente como presente y cerrar la consulta?')) return false;" />
         <asp:Button ID="btnAusente" runat="server" Text="Marcar ausente" OnClick="btnAusente_Click"
-            OnClientClick="return confirm('¿Marcar que el paciente no asistió?');" />
+            OnClientClick="if (!pedirConfirmacion(this, '¿Marcar que el paciente no asistio?')) return false;" />
     </asp:Panel>
 </asp:Content>

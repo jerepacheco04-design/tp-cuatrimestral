@@ -42,7 +42,7 @@
                 <asp:TemplateField HeaderText="Acciones">
                     <ItemTemplate>
                         <asp:HyperLink ID="linkReprogramar" runat="server" Text="Reprogramar" NavigateUrl='<%# "TurnoAlta.aspx?id=" + Eval("Id") %>' />
-                        <asp:LinkButton ID="btnCancelar" runat="server" Text="Cancelar" CommandName="CancelarTurno" CommandArgument='<%# Eval("Id") %>' OnClientClick="return confirm('¿Confirmás la cancelación de este turno?');" />
+                        <asp:LinkButton ID="btnCancelar" runat="server" Text="Cancelar" CommandName="CancelarTurno" CommandArgument='<%# Eval("Id") %>' OnClientClick="if (!pedirConfirmacion(this, '¿Cancelar este turno?')) return false;" />
                     </ItemTemplate>
                 </asp:TemplateField>
             </Columns>

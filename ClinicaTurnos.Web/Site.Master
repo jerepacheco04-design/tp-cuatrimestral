@@ -28,5 +28,46 @@
             <asp:ContentPlaceHolder ID="ContenidoPrincipal" runat="server" />
         </main>
     </form>
+    <dialog id="confirmacion" class="confirmacion" aria-labelledby="tituloConfirmacion" aria-describedby="mensajeConfirmacion">
+        <h2 id="tituloConfirmacion">Confirmar accion</h2>
+        <p id="mensajeConfirmacion"></p>
+        <div class="acciones">
+            <button type="button" id="volverConfirmacion" autofocus>Volver</button>
+            <button type="button" id="aceptarConfirmacion">Confirmar</button>
+        </div>
+    </dialog>
+    <script>
+        const dialogoConfirmacion = document.getElementById("confirmacion");
+        let accionPendiente = null;
+        let accionConfirmada = null;
+
+        function pedirConfirmacion(control, mensaje) {
+            if (control === accionConfirmada)
+                return true;
+
+            accionPendiente = control;
+            document.getElementById("mensajeConfirmacion").textContent = mensaje;
+            dialogoConfirmacion.showModal();
+            return false;
+        }
+
+        function volverDeConfirmacion() {
+            accionPendiente = null;
+            dialogoConfirmacion.close();
+        }
+
+        document.getElementById("volverConfirmacion").addEventListener("click", volverDeConfirmacion);
+        dialogoConfirmacion.addEventListener("cancel", volverDeConfirmacion);
+        document.getElementById("aceptarConfirmacion").addEventListener("click", function () {
+            const control = accionPendiente;
+            volverDeConfirmacion();
+            if (!control)
+                return;
+
+            accionConfirmada = control;
+            control.click();
+            accionConfirmada = null;
+        });
+    </script>
 </body>
 </html>
