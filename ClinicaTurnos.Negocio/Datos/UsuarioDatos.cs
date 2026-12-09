@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
@@ -13,6 +14,104 @@ namespace ClinicaTurnos.Negocio.Datos
         private const int IteracionesClave = 600000;
 
         private readonly string cadenaConexion = ConfigurationManager.ConnectionStrings["ClinicaTurnos"].ConnectionString;
+
+        public List<Usuario> ListarRecepcionistas()
+        {
+            List<Usuario> usuarios = new List<Usuario>();
+            const string consulta = @"SELECT Id, NombreUsuario, Nombre, Apellido, Email, Perfil, Activo
+                                     FROM dbo.Usuarios
+                                     WHERE Perfil = @Perfil
+                                     ORDER BY Activo DESC, Apellido, Nombre, Id";
+            using (SqlConnection conexion = new SqlConnection(cadenaConexion))
+            using (SqlCommand comando = new SqlCommand(consulta, conexion))
+            {
+                comando.Parameters.Add("@Perfil", SqlDbType.TinyInt).Value = (byte)PerfilUsuario.Recepcionista;
+                conexion.Open();
+                using (SqlDataReader lector = comando.ExecuteReader())
+                {
+                    while (lector.Read())
+                    {
+                        usuarios.Add(new Usuario
+                        {
+                            Id = (int)lector["Id"],
+                            NombreUsuario = (string)lector["NombreUsuario"],
+                            Nombre = (string)lector["Nombre"],
+                            Apellido = (string)lector["Apellido"],
+                            Email = (string)lector["Email"],
+                            Perfil = (PerfilUsuario)Convert.ToInt32(lector["Perfil"]),
+                            Activo = (bool)lector["Activo"]
+                        });
+                    }
+                }
+            }
+            return usuarios;
+        }
+
+        public Usuario ObtenerRecepcionista(int id)
+        {
+            const string consulta = @"SELECT Id, NombreUsuario, Nombre, Apellido, Email, Perfil, Activo
+                                     FROM dbo.Usuarios
+                                     WHERE Id = @Id AND Perfil = @Perfil";
+            using (SqlConnection conexion = new SqlConnection(cadenaConexion))
+            using (SqlCommand comando = new SqlCommand(consulta, conexion))
+            {
+                comando.Parameters.Add("@Id", SqlDbType.Int).Value = id;
+                comando.Parameters.Add("@Perfil", SqlDbType.TinyInt).Value = (byte)PerfilUsuario.Recepcionista;
+                conexion.Open();
+                using (SqlDataReader lector = comando.ExecuteReader())
+                {
+                    if (!lector.Read())
+                        return null;
+                    return new Usuario
+                    {
+                        Id = (int)lector["Id"],
+                        NombreUsuario = (string)lector["NombreUsuario"],
+                        Nombre = (string)lector["Nombre"],
+                        Apellido = (string)lector["Apellido"],
+                        Email = (string)lector["Email"],
+                        Perfil = (PerfilUsuario)Convert.ToInt32(lector["Perfil"]),
+                        Activo = (bool)lector["Activo"]
+                    };
+                }
+            }
+        }
+
+        public void ModificarRecepcionista(Usuario usuario)
+        {
+            const string consulta = @"UPDATE dbo.Usuarios
+                                     SET NombreUsuario = @NombreUsuario, Nombre = @Nombre,
+                                         Apellido = @Apellido, Email = @Email
+                                     WHERE Id = @Id AND Perfil = @Perfil";
+            using (SqlConnection conexion = new SqlConnection(cadenaConexion))
+            using (SqlCommand comando = new SqlCommand(consulta, conexion))
+            {
+                comando.Parameters.Add("@Id", SqlDbType.Int).Value = usuario.Id;
+                comando.Parameters.Add("@Perfil", SqlDbType.TinyInt).Value = (byte)PerfilUsuario.Recepcionista;
+                comando.Parameters.Add("@NombreUsuario", SqlDbType.NVarChar, 50).Value = usuario.NombreUsuario;
+                comando.Parameters.Add("@Nombre", SqlDbType.NVarChar, 80).Value = usuario.Nombre;
+                comando.Parameters.Add("@Apellido", SqlDbType.NVarChar, 80).Value = usuario.Apellido;
+                comando.Parameters.Add("@Email", SqlDbType.NVarChar, 254).Value = usuario.Email;
+                conexion.Open();
+                if (comando.ExecuteNonQuery() == 0)
+                    throw new InvalidOperationException("La cuenta de recepción ya no existe.");
+            }
+        }
+
+        public void CambiarEstadoRecepcionista(int id, bool activo)
+        {
+            const string consulta = @"UPDATE dbo.Usuarios SET Activo = @Activo
+                                     WHERE Id = @Id AND Perfil = @Perfil";
+            using (SqlConnection conexion = new SqlConnection(cadenaConexion))
+            using (SqlCommand comando = new SqlCommand(consulta, conexion))
+            {
+                comando.Parameters.Add("@Id", SqlDbType.Int).Value = id;
+                comando.Parameters.Add("@Perfil", SqlDbType.TinyInt).Value = (byte)PerfilUsuario.Recepcionista;
+                comando.Parameters.Add("@Activo", SqlDbType.Bit).Value = activo;
+                conexion.Open();
+                if (comando.ExecuteNonQuery() == 0)
+                    throw new InvalidOperationException("La cuenta de recepción ya no existe.");
+            }
+        }
 
         public Usuario Autenticar(string identificador, string clave)
         {

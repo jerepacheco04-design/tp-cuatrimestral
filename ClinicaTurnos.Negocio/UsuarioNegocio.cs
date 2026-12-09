@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Data.SqlClient;
 using System.Text.RegularExpressions;
 using ClinicaTurnos.Dominio;
@@ -38,6 +39,56 @@ namespace ClinicaTurnos.Negocio
 
         public void CrearRecepcionista(Usuario usuario, string clave)
         {
+            ValidarRecepcionista(usuario);
+            if (string.IsNullOrWhiteSpace(clave) || clave.Length < 12 || clave.Length > 100)
+                throw new ArgumentException("La contraseña debe tener entre 12 y 100 caracteres.");
+
+            try
+            {
+                new UsuarioDatos().CrearCuentaRecepcionista(usuario, clave);
+            }
+            catch (SqlException ex) when (ex.Number == 2627 || ex.Number == 2601)
+            {
+                throw new ArgumentException("Ya existe una cuenta con ese nombre de usuario.");
+            }
+        }
+
+        public List<Usuario> ListarRecepcionistas()
+        {
+            return new UsuarioDatos().ListarRecepcionistas();
+        }
+
+        public Usuario ObtenerRecepcionista(int id)
+        {
+            ValidarId(id);
+            return new UsuarioDatos().ObtenerRecepcionista(id);
+        }
+
+        public void ModificarRecepcionista(Usuario usuario)
+        {
+            if (usuario == null)
+                throw new ArgumentException("Ingresá los datos del recepcionista.");
+            ValidarId(usuario.Id);
+            ValidarRecepcionista(usuario);
+
+            try
+            {
+                new UsuarioDatos().ModificarRecepcionista(usuario);
+            }
+            catch (SqlException ex) when (ex.Number == 2601 || ex.Number == 2627)
+            {
+                throw new ArgumentException("Ya existe una cuenta con ese nombre de usuario.");
+            }
+        }
+
+        public void CambiarEstadoRecepcionista(int id, bool activo)
+        {
+            ValidarId(id);
+            new UsuarioDatos().CambiarEstadoRecepcionista(id, activo);
+        }
+
+        private void ValidarRecepcionista(Usuario usuario)
+        {
             if (usuario == null)
                 throw new ArgumentException("Ingresá los datos del recepcionista.");
 
@@ -53,17 +104,12 @@ namespace ClinicaTurnos.Negocio
                 throw new ArgumentException("Ingresá un correo electrónico válido.");
             if (!Regex.IsMatch(usuario.NombreUsuario, @"^[a-zA-Z0-9._-]{3,50}$"))
                 throw new ArgumentException("Ingresá de 3 a 50 caracteres para el usuario. Usá letras, números, punto, guion o guion bajo.");
-            if (string.IsNullOrWhiteSpace(clave) || clave.Length < 12 || clave.Length > 100)
-                throw new ArgumentException("La contraseña debe tener entre 12 y 100 caracteres.");
+        }
 
-            try
-            {
-                new UsuarioDatos().CrearCuentaRecepcionista(usuario, clave);
-            }
-            catch (SqlException ex) when (ex.Number == 2627 || ex.Number == 2601)
-            {
-                throw new ArgumentException("Ya existe una cuenta con ese nombre de usuario.");
-            }
+        private void ValidarId(int id)
+        {
+            if (id <= 0)
+                throw new ArgumentException("La cuenta seleccionada no es válida.");
         }
     }
 }

@@ -265,7 +265,7 @@ namespace ClinicaTurnos.Web
                     bool correoEnviado = new CorreoNegocio().EnviarConfirmacion(turno);
                     string mensaje = "Turno n.º " + turno.Id;
                     if (!correoEnviado)
-                        mensaje += ". No se envio el mail.";
+                        mensaje += ". No se pudo enviar el correo de confirmación.";
                     Session["Mensaje"] = mensaje;
                 }
                 Response.Redirect("Turnos.aspx");
