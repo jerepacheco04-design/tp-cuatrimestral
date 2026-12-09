@@ -12,7 +12,9 @@ namespace ClinicaTurnos.Web
         protected global::System.Web.UI.WebControls.TextBox txtApellido;
         protected global::System.Web.UI.WebControls.TextBox txtEmail;
         protected global::System.Web.UI.WebControls.DropDownList ddlHorario;
+        protected global::System.Web.UI.WebControls.LinkButton linkNuevoHorario;
         protected global::System.Web.UI.WebControls.CheckBoxList listaEspecialidades;
+        protected global::System.Web.UI.WebControls.LinkButton linkNuevaEspecialidad;
         protected global::System.Web.UI.WebControls.Button btnGuardar;
         protected global::System.Web.UI.WebControls.Panel pnlAcceso;
         protected global::System.Web.UI.WebControls.Label lblAcceso;

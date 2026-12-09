@@ -108,8 +108,6 @@ namespace ClinicaTurnos.Web
             AgregarFranja(turno, chkMiercoles, txtMiercolesEntrada, txtMiercolesSalida, DayOfWeek.Wednesday);
             AgregarFranja(turno, chkJueves, txtJuevesEntrada, txtJuevesSalida, DayOfWeek.Thursday);
             AgregarFranja(turno, chkViernes, txtViernesEntrada, txtViernesSalida, DayOfWeek.Friday);
-            AgregarFranja(turno, chkSabado, txtSabadoEntrada, txtSabadoSalida, DayOfWeek.Saturday);
-            AgregarFranja(turno, chkDomingo, txtDomingoEntrada, txtDomingoSalida, DayOfWeek.Sunday);
 
             return turno;
         }
@@ -142,8 +140,6 @@ namespace ClinicaTurnos.Web
                 case DayOfWeek.Wednesday: CargarFranja(chkMiercoles, txtMiercolesEntrada, txtMiercolesSalida, franja); break;
                 case DayOfWeek.Thursday: CargarFranja(chkJueves, txtJuevesEntrada, txtJuevesSalida, franja); break;
                 case DayOfWeek.Friday: CargarFranja(chkViernes, txtViernesEntrada, txtViernesSalida, franja); break;
-                case DayOfWeek.Saturday: CargarFranja(chkSabado, txtSabadoEntrada, txtSabadoSalida, franja); break;
-                case DayOfWeek.Sunday: CargarFranja(chkDomingo, txtDomingoEntrada, txtDomingoSalida, franja); break;
             }
         }
 
@@ -156,7 +152,7 @@ namespace ClinicaTurnos.Web
 
         protected string UrlVolver
         {
-            get { return DesdeAltaMedico ? "MedicoAlta.aspx" : "TurnosTrabajo.aspx"; }
+            get { return DesdeAltaMedico ? UrlVolverAltaMedico : "TurnosTrabajo.aspx"; }
         }
 
         private int IdEdicion

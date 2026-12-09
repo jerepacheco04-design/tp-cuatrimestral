@@ -109,6 +109,8 @@ namespace ClinicaTurnos.Negocio
         public List<TurnoOpcion> ListarHorarios(int pacienteId, int especialidadId, int medicoId, DateTime fecha, int turnoId)
         {
             DateTime dia = fecha.Date;
+            if (!FranjaHoraria.EsDiaLaboral(dia.DayOfWeek))
+                return new List<TurnoOpcion>();
             DateTime fin = dia == DateTime.MaxValue.Date ? DateTime.MaxValue : dia.AddDays(1);
             return BuscarHorarios(pacienteId, especialidadId, medicoId, dia, fin, turnoId);
         }
@@ -137,7 +139,7 @@ namespace ClinicaTurnos.Negocio
 
                 for (DateTime dia = desde; dia < hasta;)
                 {
-                    foreach (FranjaHoraria franja in horario.Franjas.Where(f => f.Dia == dia.DayOfWeek))
+                    foreach (FranjaHoraria franja in horario.Franjas.Where(f => f.Dia == dia.DayOfWeek && FranjaHoraria.EsDiaLaboral(f.Dia)))
                     {
                         TimeSpan inicio = TimeSpan.FromMinutes(Math.Ceiling(franja.HoraEntrada.TotalMinutes));
                         for (; inicio.Add(Turno.Duracion) <= franja.HoraSalida; inicio = inicio.Add(Turno.Duracion))
@@ -208,6 +210,8 @@ namespace ClinicaTurnos.Negocio
         {
             if (fechaHora <= DateTime.Now)
                 throw new ArgumentException("El turno debe ser en una fecha y hora futuras.");
+            if (!FranjaHoraria.EsDiaLaboral(fechaHora.DayOfWeek))
+                throw new ArgumentException("Los turnos son de lunes a viernes.");
             if (fechaHora.TimeOfDay.Add(Turno.Duracion) >= TimeSpan.FromDays(1))
                 throw new ArgumentException("El turno debe empezar y terminar en el mismo día.");
         }

@@ -23,6 +23,22 @@ namespace ClinicaTurnos.Web
             get { return Request.QueryString["desde"] == "medico" && Request.QueryString["id"] == null; }
         }
 
+        protected string UrlVolverAltaMedico
+        {
+            get
+            {
+                Guid borrador;
+                if (!Guid.TryParseExact(Request.QueryString["borrador"], "N", out borrador))
+                    return "MedicoAlta.aspx";
+
+                string url = "MedicoAlta.aspx?borrador=" + borrador.ToString("N");
+                int id;
+                if (int.TryParse(Request.QueryString["medicoId"], out id) && id > 0)
+                    url += "&id=" + id;
+                return url;
+            }
+        }
+
         protected override void OnInit(EventArgs e)
         {
             Response.Cache.SetCacheability(HttpCacheability.NoCache);

@@ -210,6 +210,12 @@ namespace ClinicaTurnos.Web
                 !DateTime.TryParseExact(txtFecha.Text, FormatoFecha, CultureInfo.InvariantCulture, DateTimeStyles.None, out fecha))
                 return;
 
+            if (!FranjaHoraria.EsDiaLaboral(fecha.DayOfWeek))
+            {
+                ddlHora.Items[0].Text = "Solo de lunes a viernes";
+                return;
+            }
+
             try
             {
                 foreach (TurnoOpcion opcion in negocio.ListarHorarios(paciente, especialidad, medico, fecha, TurnoId))

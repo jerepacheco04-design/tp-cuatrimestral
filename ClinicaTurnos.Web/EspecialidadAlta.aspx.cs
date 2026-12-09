@@ -100,7 +100,7 @@ namespace ClinicaTurnos.Web
 
         protected string UrlVolver
         {
-            get { return DesdeAltaMedico ? "MedicoAlta.aspx" : "Especialidades.aspx"; }
+            get { return DesdeAltaMedico ? UrlVolverAltaMedico : "Especialidades.aspx"; }
         }
 
         private int IdEdicion

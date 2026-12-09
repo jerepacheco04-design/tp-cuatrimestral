@@ -24,12 +24,6 @@ namespace ClinicaTurnos.Web
         protected global::System.Web.UI.WebControls.CheckBox chkViernes;
         protected global::System.Web.UI.WebControls.TextBox txtViernesEntrada;
         protected global::System.Web.UI.WebControls.TextBox txtViernesSalida;
-        protected global::System.Web.UI.WebControls.CheckBox chkSabado;
-        protected global::System.Web.UI.WebControls.TextBox txtSabadoEntrada;
-        protected global::System.Web.UI.WebControls.TextBox txtSabadoSalida;
-        protected global::System.Web.UI.WebControls.CheckBox chkDomingo;
-        protected global::System.Web.UI.WebControls.TextBox txtDomingoEntrada;
-        protected global::System.Web.UI.WebControls.TextBox txtDomingoSalida;
         protected global::System.Web.UI.WebControls.Button btnGuardar;
     }
 }

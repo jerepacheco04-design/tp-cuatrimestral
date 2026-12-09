@@ -48,6 +48,9 @@ namespace ClinicaTurnos.Web
                     phFaltaEspecialidad.Visible = listaEspecialidades.Items.Count == 0;
                     pnlFormulario.Visible = !phFaltaHorario.Visible && !phFaltaEspecialidad.Visible;
                 }
+
+                if (pnlFormulario.Visible && btnGuardar.Enabled)
+                    RecuperarBorrador(id);
             }
             catch (SqlException)
             {
@@ -97,24 +100,9 @@ namespace ClinicaTurnos.Web
             if (id < 0 || !pnlFormulario.Visible || !btnGuardar.Enabled)
                 return;
 
-            int horario;
-            int.TryParse(ddlHorario.SelectedValue, out horario);
-            Medico medico = new Medico
-            {
-                Id = id,
-                Matricula = txtMatricula.Text,
-                Nombre = txtNombre.Text,
-                Apellido = txtApellido.Text,
-                Email = txtEmail.Text,
-                TurnoTrabajo = new TurnoTrabajo { Id = horario },
-                Especialidades = listaEspecialidades.Items.Cast<ListItem>()
-                    .Where(opcion => opcion.Selected)
-                    .Select(opcion => new Especialidad { Id = int.Parse(opcion.Value) })
-                    .ToList()
-            };
             try
             {
-                new MedicoNegocio().Guardar(medico, pnlAcceso.Visible ? txtClaveMedico.Text : null);
+                new MedicoNegocio().Guardar(LeerMedico(id), pnlAcceso.Visible ? txtClaveMedico.Text : null);
                 Session["Mensaje"] = id == 0 ? "Médico agregado correctamente." : "Médico modificado correctamente.";
                 Response.Redirect("Medicos.aspx");
             }
@@ -130,6 +118,66 @@ namespace ClinicaTurnos.Web
             {
                 lblMensaje.Text = "No se pudo guardar el médico.";
             }
+        }
+
+        protected void AgregarOpcion_Click(object sender, EventArgs e)
+        {
+            int id = IdEdicion;
+            if (id < 0 || !pnlFormulario.Visible || !btnGuardar.Enabled)
+                return;
+
+            string borrador = Guid.NewGuid().ToString("N");
+            Session["MedicoAlta:" + borrador] = LeerMedico(id);
+
+            LinkButton enlace = (LinkButton)sender;
+            string url = enlace.CommandArgument + "?desde=medico&borrador=" + borrador;
+            if (id > 0)
+                url += "&medicoId=" + id;
+            Response.Redirect(url);
+        }
+
+        private Medico LeerMedico(int id)
+        {
+            int horario;
+            int.TryParse(ddlHorario.SelectedValue, out horario);
+            return new Medico
+            {
+                Id = id,
+                Matricula = txtMatricula.Text,
+                Nombre = txtNombre.Text,
+                Apellido = txtApellido.Text,
+                Email = txtEmail.Text,
+                TurnoTrabajo = new TurnoTrabajo { Id = horario },
+                Especialidades = listaEspecialidades.Items.Cast<ListItem>()
+                    .Where(opcion => opcion.Selected)
+                    .Select(opcion => new Especialidad { Id = int.Parse(opcion.Value) })
+                    .ToList()
+            };
+        }
+
+        private void RecuperarBorrador(int id)
+        {
+            Guid borrador;
+            if (!Guid.TryParseExact(Request.QueryString["borrador"], "N", out borrador))
+                return;
+
+            string clave = "MedicoAlta:" + borrador.ToString("N");
+            Medico medico = Session[clave] as Medico;
+            if (medico == null || medico.Id != id)
+                return;
+
+            txtMatricula.Text = medico.Matricula;
+            txtNombre.Text = medico.Nombre;
+            txtApellido.Text = medico.Apellido;
+            txtEmail.Text = medico.Email;
+
+            string horario = medico.TurnoTrabajo.Id.ToString();
+            ddlHorario.SelectedValue = ddlHorario.Items.FindByValue(horario) != null ? horario : "";
+
+            foreach (ListItem opcion in listaEspecialidades.Items)
+                opcion.Selected = medico.Especialidades.Any(especialidad => especialidad.Id.ToString() == opcion.Value);
+
+            Session.Remove(clave);
         }
 
         private int IdEdicion

@@ -8,5 +8,10 @@ namespace ClinicaTurnos.Dominio
         public DayOfWeek Dia { get; set; }
         public TimeSpan HoraEntrada { get; set; }
         public TimeSpan HoraSalida { get; set; }
+
+        public static bool EsDiaLaboral(DayOfWeek dia)
+        {
+            return dia >= DayOfWeek.Monday && dia <= DayOfWeek.Friday;
+        }
     }
 }

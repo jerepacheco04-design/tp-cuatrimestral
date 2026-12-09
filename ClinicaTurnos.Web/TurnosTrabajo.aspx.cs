@@ -69,20 +69,10 @@ namespace ClinicaTurnos.Web
             if (franjas == null || franjas.Count == 0)
                 return "";
 
-            int[] orden = { 1, 2, 3, 4, 5, 6, 0 };
-            List<string> resumen = new List<string>();
-            foreach (int dia in orden)
-            {
-                foreach (FranjaHoraria franja in franjas)
-                {
-                    if ((int)franja.Dia == dia)
-                    {
-                        resumen.Add(NombreDia(franja.Dia) + " " + franja.HoraEntrada.ToString(@"hh\:mm") + " a " + franja.HoraSalida.ToString(@"hh\:mm"));
-                    }
-                }
-            }
-
-            return String.Join(", ", resumen.ToArray());
+            return string.Join(", ", franjas
+                .Where(franja => FranjaHoraria.EsDiaLaboral(franja.Dia))
+                .OrderBy(franja => franja.Dia)
+                .Select(franja => NombreDia(franja.Dia) + " " + franja.HoraEntrada.ToString(@"hh\:mm") + " a " + franja.HoraSalida.ToString(@"hh\:mm")));
         }
 
         private string NombreDia(DayOfWeek dia)
@@ -94,8 +84,7 @@ namespace ClinicaTurnos.Web
                 case DayOfWeek.Wednesday: return "Miércoles";
                 case DayOfWeek.Thursday: return "Jueves";
                 case DayOfWeek.Friday: return "Viernes";
-                case DayOfWeek.Saturday: return "Sábado";
-                default: return "Domingo";
+                default: return "";
             }
         }
 

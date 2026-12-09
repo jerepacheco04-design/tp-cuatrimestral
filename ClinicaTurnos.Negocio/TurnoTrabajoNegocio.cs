@@ -55,8 +55,8 @@ namespace ClinicaTurnos.Negocio
             HashSet<DayOfWeek> dias = new HashSet<DayOfWeek>();
             foreach (FranjaHoraria franja in turno.Franjas)
             {
-                if (franja == null || !Enum.IsDefined(typeof(DayOfWeek), franja.Dia))
-                    throw new ArgumentException("Seleccioná días válidos.");
+                if (franja == null || !FranjaHoraria.EsDiaLaboral(franja.Dia))
+                    throw new ArgumentException("Los horarios de trabajo son de lunes a viernes.");
                 if (franja.HoraEntrada < TimeSpan.Zero || franja.HoraSalida > TimeSpan.FromDays(1) || franja.HoraEntrada >= franja.HoraSalida)
                     throw new ArgumentException("La hora de entrada debe ser anterior a la hora de salida.");
                 if (!dias.Add(franja.Dia))

@@ -29,10 +29,18 @@
         <div class="campo">
             <asp:Label runat="server" AssociatedControlID="ddlHorario" Text="Horario de trabajo" />
             <asp:DropDownList ID="ddlHorario" runat="server" />
+            <div>
+                <asp:LinkButton ID="linkNuevoHorario" runat="server" Text="Nuevo horario" CommandArgument="TurnoTrabajoAlta.aspx"
+                    CausesValidation="false" OnClick="AgregarOpcion_Click" />
+            </div>
         </div>
         <fieldset class="campo-completo">
             <legend>Especialidades</legend>
             <asp:CheckBoxList ID="listaEspecialidades" runat="server" RepeatLayout="Flow" CssClass="especialidades-lista" />
+            <div>
+                <asp:LinkButton ID="linkNuevaEspecialidad" runat="server" Text="Nueva especialidad" CommandArgument="EspecialidadAlta.aspx"
+                    CausesValidation="false" OnClick="AgregarOpcion_Click" />
+            </div>
         </fieldset>
         <asp:Panel ID="pnlAcceso" runat="server" CssClass="campo-completo acceso-medico">
             <h3>Acceso del médico (opcional)</h3>

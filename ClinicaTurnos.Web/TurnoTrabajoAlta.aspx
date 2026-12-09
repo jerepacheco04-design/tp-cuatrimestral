@@ -22,8 +22,6 @@
                     <tr><th scope="row">Miércoles</th><td><asp:CheckBox ID="chkMiercoles" runat="server" Text="Sí" /></td><td><asp:TextBox ID="txtMiercolesEntrada" runat="server" TextMode="Time" /></td><td><asp:TextBox ID="txtMiercolesSalida" runat="server" TextMode="Time" /></td></tr>
                     <tr><th scope="row">Jueves</th><td><asp:CheckBox ID="chkJueves" runat="server" Text="Sí" /></td><td><asp:TextBox ID="txtJuevesEntrada" runat="server" TextMode="Time" /></td><td><asp:TextBox ID="txtJuevesSalida" runat="server" TextMode="Time" /></td></tr>
                     <tr><th scope="row">Viernes</th><td><asp:CheckBox ID="chkViernes" runat="server" Text="Sí" /></td><td><asp:TextBox ID="txtViernesEntrada" runat="server" TextMode="Time" /></td><td><asp:TextBox ID="txtViernesSalida" runat="server" TextMode="Time" /></td></tr>
-                    <tr><th scope="row">Sábado</th><td><asp:CheckBox ID="chkSabado" runat="server" Text="Sí" /></td><td><asp:TextBox ID="txtSabadoEntrada" runat="server" TextMode="Time" /></td><td><asp:TextBox ID="txtSabadoSalida" runat="server" TextMode="Time" /></td></tr>
-                    <tr><th scope="row">Domingo</th><td><asp:CheckBox ID="chkDomingo" runat="server" Text="Sí" /></td><td><asp:TextBox ID="txtDomingoEntrada" runat="server" TextMode="Time" /></td><td><asp:TextBox ID="txtDomingoSalida" runat="server" TextMode="Time" /></td></tr>
                 </tbody>
             </table>
         </div>
