@@ -3,7 +3,7 @@
     <a href="Default.aspx">Volver al inicio</a>
     <h1><asp:Literal ID="litTitulo" runat="server" Text="Cuentas de recepción" /></h1>
     <asp:Label ID="lblMensaje" runat="server" CssClass="aviso" role="status" />
-    <asp:Panel ID="pnlFormulario" runat="server" DefaultButton="btnGuardar">
+    <asp:Panel ID="pnlFormulario" runat="server" DefaultButton="btnGuardar" CssClass="formulario formulario-columnas">
         <h2><asp:Literal ID="litSubtitulo" runat="server" Text="Agregar recepcionista" /></h2>
         <div class="campo">
             <asp:Label runat="server" AssociatedControlID="txtNombre" Text="Nombre" />

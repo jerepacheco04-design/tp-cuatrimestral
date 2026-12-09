@@ -1,7 +1,7 @@
 <%@ Page Title="Mi agenda" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="MiAgenda.aspx.cs" Inherits="ClinicaTurnos.Web.MiAgenda" %>
 <asp:Content ID="contenido" ContentPlaceHolderID="ContenidoPrincipal" runat="server">
     <h1>Mi agenda</h1>
-    <asp:Panel ID="pnlFiltro" runat="server" DefaultButton="btnBuscar">
+    <asp:Panel ID="pnlFiltro" runat="server" DefaultButton="btnBuscar" CssClass="filtros">
         <div class="campo">
             <asp:Label runat="server" AssociatedControlID="txtFecha" Text="Fecha" />
             <asp:TextBox ID="txtFecha" runat="server" TextMode="Date" />
@@ -21,8 +21,10 @@
                 <asp:ListItem Text="Mas reciente primero" Value="Reciente" />
             </asp:DropDownList>
         </div>
-        <asp:Button ID="btnBuscar" runat="server" Text="Buscar" OnClick="Filtrar_Click" />
-        <asp:Button ID="btnHoy" runat="server" Text="Pendientes de hoy" OnClick="PendientesHoy_Click" />
+        <div class="acciones-filtro">
+            <asp:Button ID="btnBuscar" runat="server" Text="Buscar" OnClick="Filtrar_Click" />
+            <asp:Button ID="btnHoy" runat="server" Text="Pendientes de hoy" OnClick="PendientesHoy_Click" CssClass="boton-secundario" />
+        </div>
     </asp:Panel>
     <asp:Label ID="lblMensaje" runat="server" CssClass="aviso" role="status" />
     <div class="tabla-contenedor">
@@ -36,7 +38,11 @@
                 <asp:TemplateField HeaderText="Especialidad">
                     <ItemTemplate><%#: Eval("Especialidad.Nombre") %></ItemTemplate>
                 </asp:TemplateField>
-                <asp:BoundField DataField="EstadoVisible" HeaderText="Estado" />
+                <asp:TemplateField HeaderText="Estado">
+                    <ItemTemplate>
+                        <span class="estado" data-estado='<%#: Eval("EstadoVisible") %>'><%#: Eval("EstadoVisible") %></span>
+                    </ItemTemplate>
+                </asp:TemplateField>
                 <asp:BoundField DataField="MotivoConsulta" HeaderText="Motivo" />
                 <asp:TemplateField HeaderText="Consulta">
                     <ItemTemplate>

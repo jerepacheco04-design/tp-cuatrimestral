@@ -10,19 +10,24 @@
 <body>
     <form id="formPrincipal" runat="server">
         <header>
-            <h2>Clínica médica</h2>
-            <nav id="navPrincipal" runat="server">
-                <asp:HyperLink ID="linkInicio" runat="server" NavigateUrl="~/Default.aspx" Text="Inicio" />
-                <asp:HyperLink ID="linkPacientes" runat="server" NavigateUrl="~/Pacientes.aspx" Text="Pacientes" />
-                <asp:HyperLink ID="linkEspecialidades" runat="server" NavigateUrl="~/Especialidades.aspx" Text="Especialidades" />
-                <asp:HyperLink ID="linkHorarios" runat="server" NavigateUrl="~/TurnosTrabajo.aspx" Text="Horarios de trabajo" />
-                <asp:HyperLink ID="linkMedicos" runat="server" NavigateUrl="~/Medicos.aspx" Text="Médicos" />
-                <asp:HyperLink ID="linkRecepcionistas" runat="server" NavigateUrl="~/Recepcionistas.aspx" Text="Recepcionistas" />
-                <asp:HyperLink ID="linkTurnos" runat="server" NavigateUrl="~/Turnos.aspx" Text="Turnos" />
-                <asp:HyperLink ID="lnkMiAgenda" runat="server" NavigateUrl="~/MiAgenda.aspx" Text="Mi agenda" />
-                <asp:HyperLink ID="lnkMiPerfil" runat="server" NavigateUrl="~/MiPerfil.aspx" Text="Mi perfil" />
-                <asp:LinkButton ID="btnCerrarSesion" runat="server" OnClick="btnCerrarSesion_Click">Cerrar sesión</asp:LinkButton>
-            </nav>
+            <div class="barra-interior">
+                <a href="Default.aspx" class="marca">
+                    <span class="marca-icono" aria-hidden="true">+</span>
+                    <span>Clínica médica <small>Gestion de turnos</small></span>
+                </a>
+                <nav id="navPrincipal" runat="server" aria-label="Navegacion principal">
+                    <asp:HyperLink ID="linkInicio" runat="server" NavigateUrl="~/Default.aspx" Text="Inicio" />
+                    <asp:HyperLink ID="linkPacientes" runat="server" NavigateUrl="~/Pacientes.aspx" Text="Pacientes" />
+                    <asp:HyperLink ID="linkEspecialidades" runat="server" NavigateUrl="~/Especialidades.aspx" Text="Especialidades" />
+                    <asp:HyperLink ID="linkHorarios" runat="server" NavigateUrl="~/TurnosTrabajo.aspx" Text="Horarios de trabajo" />
+                    <asp:HyperLink ID="linkMedicos" runat="server" NavigateUrl="~/Medicos.aspx" Text="Médicos" />
+                    <asp:HyperLink ID="linkRecepcionistas" runat="server" NavigateUrl="~/Recepcionistas.aspx" Text="Recepcionistas" />
+                    <asp:HyperLink ID="linkTurnos" runat="server" NavigateUrl="~/Turnos.aspx" Text="Turnos" />
+                    <asp:HyperLink ID="lnkMiAgenda" runat="server" NavigateUrl="~/MiAgenda.aspx" Text="Mi agenda" />
+                    <asp:HyperLink ID="lnkMiPerfil" runat="server" NavigateUrl="~/MiPerfil.aspx" Text="Mi perfil" />
+                    <asp:LinkButton ID="btnCerrarSesion" runat="server" CssClass="nav-salir" OnClick="btnCerrarSesion_Click">Cerrar sesión</asp:LinkButton>
+                </nav>
+            </div>
         </header>
         <main>
             <asp:ContentPlaceHolder ID="ContenidoPrincipal" runat="server" />

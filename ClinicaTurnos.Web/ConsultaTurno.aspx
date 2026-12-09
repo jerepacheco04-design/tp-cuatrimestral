@@ -3,7 +3,7 @@
     <a href="MiAgenda.aspx">Volver a mi agenda</a>
     <h1>Consulta</h1>
     <asp:Label ID="lblMensaje" runat="server" CssClass="aviso" role="status" />
-    <asp:Panel ID="pnlConsulta" runat="server" DefaultButton="btnGuardar">
+    <asp:Panel ID="pnlConsulta" runat="server" CssClass="formulario" DefaultButton="btnGuardar">
         <p><asp:Label ID="lblPaciente" runat="server" /></p>
         <p><asp:Label ID="lblTurno" runat="server" /></p>
         <p><asp:Label ID="lblMotivo" runat="server" /></p>

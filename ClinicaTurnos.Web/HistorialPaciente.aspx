@@ -14,7 +14,11 @@
                 <asp:TemplateField HeaderText="Especialidad">
                     <ItemTemplate><%#: Eval("Especialidad.Nombre") %></ItemTemplate>
                 </asp:TemplateField>
-                <asp:BoundField DataField="EstadoVisible" HeaderText="Estado" />
+                <asp:TemplateField HeaderText="Estado">
+                    <ItemTemplate>
+                        <span class="estado" data-estado='<%#: Eval("EstadoVisible") %>'><%#: Eval("EstadoVisible") %></span>
+                    </ItemTemplate>
+                </asp:TemplateField>
                 <asp:BoundField DataField="ObservacionesDiagnostico" HeaderText="Observación de diagnóstico" ItemStyle-CssClass="observacion" />
             </Columns>
         </asp:GridView>

@@ -5,7 +5,7 @@
     <p>Correo: <asp:Label ID="lblUsuario" runat="server" /></p>
     <h2>Cambiar contraseña</h2>
     <asp:Label ID="lblMensaje" runat="server" CssClass="aviso" role="status" />
-    <asp:Panel ID="pnlFormulario" runat="server" DefaultButton="btnCambiar">
+    <asp:Panel ID="pnlFormulario" runat="server" CssClass="formulario" DefaultButton="btnCambiar">
         <div class="campo">
             <asp:Label runat="server" AssociatedControlID="txtClaveActual" Text="Contraseña actual" />
             <asp:TextBox ID="txtClaveActual" runat="server" TextMode="Password" MaxLength="100" autocomplete="current-password" />

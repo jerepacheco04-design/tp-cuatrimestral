@@ -9,7 +9,7 @@
     <asp:PlaceHolder ID="phFaltaEspecialidad" runat="server" Visible="false">
         <p>Falta una especialidad. <a href="EspecialidadAlta.aspx?desde=medico">Agregar especialidad</a></p>
     </asp:PlaceHolder>
-    <asp:Panel ID="pnlFormulario" runat="server" DefaultButton="btnGuardar">
+    <asp:Panel ID="pnlFormulario" runat="server" CssClass="formulario formulario-columnas" DefaultButton="btnGuardar">
         <div class="campo">
             <asp:Label runat="server" AssociatedControlID="txtMatricula" Text="Matrícula" />
             <asp:TextBox ID="txtMatricula" runat="server" MaxLength="30" />
@@ -30,11 +30,11 @@
             <asp:Label runat="server" AssociatedControlID="ddlHorario" Text="Horario de trabajo" />
             <asp:DropDownList ID="ddlHorario" runat="server" />
         </div>
-        <fieldset>
+        <fieldset class="campo-completo">
             <legend>Especialidades</legend>
-            <asp:CheckBoxList ID="listaEspecialidades" runat="server" RepeatLayout="Flow" />
+            <asp:CheckBoxList ID="listaEspecialidades" runat="server" RepeatLayout="Flow" CssClass="especialidades-lista" />
         </fieldset>
-        <asp:Panel ID="pnlAcceso" runat="server">
+        <asp:Panel ID="pnlAcceso" runat="server" CssClass="campo-completo acceso-medico">
             <h3>Acceso del médico (opcional)</h3>
             <div class="campo">
                 <asp:Label runat="server" AssociatedControlID="txtClaveMedico" Text="Contraseña (mínimo 12 caracteres)" />
@@ -44,7 +44,7 @@
         <asp:Label ID="lblAcceso" runat="server" />
         <div class="acciones">
             <asp:Button ID="btnGuardar" runat="server" Text="Guardar" OnClick="btnGuardar_Click" />
-            <a href="Medicos.aspx">Cancelar</a>
+            <a href="Medicos.aspx" class="boton boton-secundario">Cancelar</a>
         </div>
     </asp:Panel>
 </asp:Content>

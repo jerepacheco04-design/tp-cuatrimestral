@@ -4,8 +4,8 @@
     <h1><asp:Literal ID="litTitulo" runat="server" Text="Agregar turno" /></h1>
     <asp:Label ID="lblTurnoActual" runat="server" />
     <asp:Label ID="lblMensaje" runat="server" CssClass="aviso" role="alert" />
-    <asp:Panel ID="pnlFormulario" runat="server" DefaultButton="btnGuardar">
-        <div class="campo">
+    <asp:Panel ID="pnlFormulario" runat="server" DefaultButton="btnGuardar" CssClass="formulario-turno">
+        <div class="campo campo-completo">
             <asp:Label runat="server" AssociatedControlID="ddlPaciente" Text="Paciente" />
             <asp:DropDownList ID="ddlPaciente" runat="server" AutoPostBack="true" OnSelectedIndexChanged="ddlPaciente_SelectedIndexChanged" />
         </div>
@@ -25,18 +25,18 @@
             <asp:Label runat="server" AssociatedControlID="ddlHora" Text="Hora de inicio" />
             <asp:DropDownList ID="ddlHora" runat="server" />
         </div>
-        <asp:Panel ID="pnlSugerencias" runat="server" CssClass="campo" Visible="false">
+        <asp:Panel ID="pnlSugerencias" runat="server" CssClass="campo campo-completo sugerencias" Visible="false">
             <asp:Label runat="server" AssociatedControlID="ddlSugerencia" Text="Sugerencias del medico" />
             <asp:DropDownList ID="ddlSugerencia" runat="server" />
-            <asp:Button ID="btnUsarSugerencia" runat="server" Text="Usar sugerencia" CausesValidation="false" OnClick="btnUsarSugerencia_Click" />
+            <asp:Button ID="btnUsarSugerencia" runat="server" Text="Usar sugerencia" CausesValidation="false" OnClick="btnUsarSugerencia_Click" CssClass="boton-secundario" />
         </asp:Panel>
-        <div class="campo">
+        <div class="campo campo-completo">
             <asp:Label runat="server" AssociatedControlID="txtMotivo" Text="Motivo de consulta" />
             <asp:TextBox ID="txtMotivo" runat="server" TextMode="MultiLine" Rows="3" maxlength="500" />
         </div>
         <div class="acciones">
             <asp:Button ID="btnGuardar" runat="server" Text="Guardar" OnClick="btnGuardar_Click" />
-            <a href="Turnos.aspx">Cancelar</a>
+            <a href="Turnos.aspx" class="boton boton-secundario">Cancelar</a>
         </div>
     </asp:Panel>
 </asp:Content>

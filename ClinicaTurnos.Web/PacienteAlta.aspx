@@ -4,7 +4,7 @@
     <h1><asp:Literal ID="litTitulo" runat="server" Text="Agregar paciente" /></h1>
     <p>Los campos marcados con * son obligatorios.</p>
     <asp:Label ID="lblMensaje" runat="server" CssClass="aviso" role="alert" />
-    <asp:Panel ID="pnlFormulario" runat="server" DefaultButton="btnGuardar">
+    <asp:Panel ID="pnlFormulario" runat="server" CssClass="formulario formulario-columnas" DefaultButton="btnGuardar">
         <asp:ValidationSummary ID="resumen" runat="server" CssClass="resumen" HeaderText="Revisá los datos del formulario:" />
         <div class="campo">
             <asp:Label ID="lblDni" runat="server" AssociatedControlID="txtDni" Text="DNI *" />
@@ -42,7 +42,7 @@
 
         <div class="acciones">
             <asp:Button ID="btnGuardar" runat="server" Text="Guardar" OnClick="btnGuardar_Click" />
-            <a href="Pacientes.aspx">Cancelar</a>
+            <a href="Pacientes.aspx" class="boton boton-secundario">Cancelar</a>
         </div>
     </asp:Panel>
 </asp:Content>

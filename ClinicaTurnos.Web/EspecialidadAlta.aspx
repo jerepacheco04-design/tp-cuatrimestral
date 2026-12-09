@@ -4,7 +4,7 @@
     <h1><asp:Literal ID="litTitulo" runat="server" Text="Agregar especialidad" /></h1>
     <p>Los campos marcados con * son obligatorios.</p>
     <asp:Label ID="lblMensaje" runat="server" CssClass="aviso" role="alert" />
-    <asp:Panel ID="pnlFormulario" runat="server" DefaultButton="btnGuardar">
+    <asp:Panel ID="pnlFormulario" runat="server" CssClass="formulario" DefaultButton="btnGuardar">
         <asp:ValidationSummary ID="resumen" runat="server" CssClass="resumen" HeaderText="Revisá los datos del formulario:" />
         <div class="campo">
             <asp:Label ID="lblNombre" runat="server" AssociatedControlID="txtNombre" Text="Nombre de la especialidad *" />
@@ -14,7 +14,7 @@
 
         <div class="acciones">
             <asp:Button ID="btnGuardar" runat="server" Text="Guardar" OnClick="btnGuardar_Click" />
-            <a href="<%= UrlVolver %>">Cancelar</a>
+            <a href="<%= UrlVolver %>" class="boton boton-secundario">Cancelar</a>
         </div>
     </asp:Panel>
 </asp:Content>
