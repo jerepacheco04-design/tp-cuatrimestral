@@ -159,6 +159,39 @@ namespace ClinicaTurnos.Negocio.Datos
             }
         }
 
+        public Usuario BuscarMedicoPorCorreo(string correo)
+        {
+            const string consulta = @"SELECT u.Id, u.NombreUsuario, m.Nombre, m.Apellido, m.Email,
+                                            u.Perfil, u.Activo, m.Id AS MedicoId
+                                     FROM dbo.Medicos m
+                                     INNER JOIN dbo.Usuarios u ON u.Id = m.UsuarioId
+                                     WHERE m.CorreoIngreso = @Correo AND u.Perfil = @Perfil
+                                       AND u.Activo = 1 AND m.Activo = 1";
+            using (SqlConnection conexion = new SqlConnection(cadenaConexion))
+            using (SqlCommand comando = new SqlCommand(consulta, conexion))
+            {
+                comando.Parameters.Add("@Correo", SqlDbType.NVarChar, 254).Value = correo;
+                comando.Parameters.Add("@Perfil", SqlDbType.TinyInt).Value = (byte)PerfilUsuario.Medico;
+                conexion.Open();
+                using (SqlDataReader lector = comando.ExecuteReader())
+                {
+                    if (!lector.Read())
+                        return null;
+                    return new Usuario
+                    {
+                        Id = (int)lector["Id"],
+                        NombreUsuario = (string)lector["NombreUsuario"],
+                        Nombre = (string)lector["Nombre"],
+                        Apellido = (string)lector["Apellido"],
+                        Email = (string)lector["Email"],
+                        Perfil = (PerfilUsuario)Convert.ToInt32(lector["Perfil"]),
+                        MedicoId = (int)lector["MedicoId"],
+                        Activo = (bool)lector["Activo"]
+                    };
+                }
+            }
+        }
+
         public bool CambiarClave(int usuarioId, PerfilUsuario perfil, string claveActual, string claveNueva)
         {
             using (SqlConnection conexion = new SqlConnection(cadenaConexion))
@@ -230,6 +263,29 @@ namespace ClinicaTurnos.Negocio.Datos
             }
         }
 
+        public bool RestablecerClaveMedico(int medicoId, string claveNueva)
+        {
+            byte[] sal = new byte[16];
+            using (RandomNumberGenerator generador = RandomNumberGenerator.Create())
+                generador.GetBytes(sal);
+
+            const string consulta = @"UPDATE u
+                                     SET ClaveHash = @Hash, ClaveSalt = @Salt, ClaveIteraciones = @Iteraciones
+                                     FROM dbo.Usuarios u
+                                     INNER JOIN dbo.Medicos m ON m.UsuarioId = u.Id
+                                     WHERE m.Id = @Id AND u.Perfil = @Perfil AND u.Activo = 1 AND m.Activo = 1";
+            using (SqlConnection conexion = new SqlConnection(cadenaConexion))
+            using (SqlCommand comando = new SqlCommand(consulta, conexion))
+            {
+                comando.Parameters.Add("@Hash", SqlDbType.VarBinary, 32).Value = CalcularHash(claveNueva, sal, IteracionesClave);
+                comando.Parameters.Add("@Salt", SqlDbType.VarBinary, 16).Value = sal;
+                comando.Parameters.Add("@Iteraciones", SqlDbType.Int).Value = IteracionesClave;
+                comando.Parameters.Add("@Id", SqlDbType.Int).Value = medicoId;
+                comando.Parameters.Add("@Perfil", SqlDbType.TinyInt).Value = (byte)PerfilUsuario.Medico;
+                conexion.Open();
+                return comando.ExecuteNonQuery() == 1;
+            }
+        }
         internal int CrearCuentaMedico(Medico medico, string clave, SqlConnection conexion, SqlTransaction transaccion)
         {
             byte[] sal = new byte[16];

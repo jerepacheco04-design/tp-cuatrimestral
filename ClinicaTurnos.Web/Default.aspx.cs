@@ -22,11 +22,15 @@ namespace ClinicaTurnos.Web
                     : "Administración de la clínica.";
                 lnkMiAgenda.Visible = usuario.Perfil == PerfilUsuario.Medico;
                 pnlInicioGestion.Visible = !lnkMiAgenda.Visible;
-                if (Session["MensajeAcceso"] is string mensaje)
-                {
+            }
+
+            if (Session["MensajeAcceso"] is string mensaje)
+            {
+                if (usuario == null)
+                    lblMensaje.Text = Server.HtmlEncode(mensaje);
+                else
                     lblMensajeInicio.Text = Server.HtmlEncode(mensaje);
-                    Session.Remove("MensajeAcceso");
-                }
+                Session.Remove("MensajeAcceso");
             }
         }
 

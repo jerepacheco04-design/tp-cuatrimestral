@@ -15,6 +15,7 @@
         </div>
         <asp:Label ID="lblMensaje" runat="server" CssClass="aviso" role="status" />
         <asp:Button ID="btnIngresar" runat="server" Text="Ingresar" OnClick="btnIngresar_Click" />
+        <asp:HyperLink ID="lnkRecuperarClave" runat="server" NavigateUrl="~/RecuperarClave.aspx" CssClass="recuperar-clave" Text="Olvidé mi contraseña" />
     </asp:Panel>
     <asp:Panel ID="pnlInicio" runat="server" Visible="false">
         <section class="bienvenida">

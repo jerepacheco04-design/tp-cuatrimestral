@@ -87,6 +87,25 @@ namespace ClinicaTurnos.Negocio
             new UsuarioDatos().CambiarEstadoRecepcionista(id, activo);
         }
 
+        public Usuario BuscarMedicoPorCorreo(string correo)
+        {
+            correo = (correo ?? "").Trim();
+            if (correo.Length > 254 || !Regex.IsMatch(correo, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
+                throw new ArgumentException("Ingresá un correo electrónico válido.");
+
+            return new UsuarioDatos().BuscarMedicoPorCorreo(correo);
+        }
+
+        public void RestablecerClaveMedico(int medicoId, string claveNueva)
+        {
+            ValidarId(medicoId);
+            if (string.IsNullOrWhiteSpace(claveNueva) || claveNueva.Length < 12 || claveNueva.Length > 100)
+                throw new ArgumentException("La contraseña debe tener entre 12 y 100 caracteres.");
+
+            if (!new UsuarioDatos().RestablecerClaveMedico(medicoId, claveNueva))
+                throw new InvalidOperationException("La cuenta del médico ya no está disponible.");
+        }
+
         private void ValidarRecepcionista(Usuario usuario)
         {
             if (usuario == null)

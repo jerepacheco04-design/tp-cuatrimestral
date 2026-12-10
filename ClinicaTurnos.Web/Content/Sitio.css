@@ -151,6 +151,12 @@ main > a:first-child {
 
 .acceso input[type=submit] { width: 100%; margin-top: 6px; }
 
+.recuperar-clave {
+    display: block;
+    margin-top: 14px;
+    text-align: center;
+}
+
 .bienvenida {
     margin-bottom: 24px;
     padding: 28px 32px;

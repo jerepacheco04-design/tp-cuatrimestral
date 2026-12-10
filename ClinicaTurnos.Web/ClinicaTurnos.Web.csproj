@@ -36,6 +36,13 @@
   <ItemGroup>
     <Compile Include="Default.aspx.cs"><DependentUpon>Default.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
     <Compile Include="Default.aspx.designer.cs"><DependentUpon>Default.aspx</DependentUpon></Compile>
+    <Compile Include="RecuperarClave.aspx.cs">
+      <DependentUpon>RecuperarClave.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="RecuperarClave.aspx.designer.cs">
+      <DependentUpon>RecuperarClave.aspx</DependentUpon>
+    </Compile>
     <Compile Include="EspecialidadAlta.aspx.cs"><DependentUpon>EspecialidadAlta.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
     <Compile Include="EspecialidadAlta.aspx.designer.cs"><DependentUpon>EspecialidadAlta.aspx</DependentUpon></Compile>
     <Compile Include="Especialidades.aspx.cs"><DependentUpon>Especialidades.aspx</DependentUpon><SubType>ASPXCodeBehind</SubType></Compile>
@@ -76,6 +83,7 @@
     <Compile Include="Site.Master.designer.cs"><DependentUpon>Site.Master</DependentUpon></Compile>
     <Content Include="Content\Sitio.css" />
     <Content Include="Default.aspx" />
+    <Content Include="RecuperarClave.aspx" />
     <Content Include="EspecialidadAlta.aspx" />
     <Content Include="Especialidades.aspx" />
     <Content Include="MedicoAlta.aspx" />
