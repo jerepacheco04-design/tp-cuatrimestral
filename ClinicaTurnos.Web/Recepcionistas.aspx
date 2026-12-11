@@ -50,6 +50,7 @@
                 <asp:TemplateField HeaderText="Acciones">
                     <ItemTemplate>
                         <asp:LinkButton ID="linkModificar" runat="server" Text="Modificar" CommandName="Modificar" CommandArgument='<%# Eval("Id") %>' CausesValidation="false" />
+                        <asp:HyperLink ID="linkClave" runat="server" Text="Cambiar contraseña" NavigateUrl='<%# "CambiarClaveCuenta.aspx?tipo=recepcionista&id=" + Eval("Id") %>' />
                         <asp:LinkButton ID="linkEstado" runat="server"
                             Text='<%# (bool)Eval("Activo") ? "Desactivar" : "Reactivar" %>'
                             CommandName='<%# (bool)Eval("Activo") ? "Desactivar" : "Reactivar" %>'

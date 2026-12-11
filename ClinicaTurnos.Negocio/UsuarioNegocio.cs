@@ -87,6 +87,25 @@ namespace ClinicaTurnos.Negocio
             new UsuarioDatos().CambiarEstadoRecepcionista(id, activo);
         }
 
+        public Usuario ObtenerCuenta(int id, PerfilUsuario perfil)
+        {
+            ValidarCuentaObjetivo(id, perfil);
+            return new UsuarioDatos().ObtenerCuenta(id, perfil);
+        }
+
+        public void RestablecerClave(Usuario administrador, int id, PerfilUsuario perfil, string claveNueva)
+        {
+            if (administrador == null || administrador.Perfil != PerfilUsuario.Administrador)
+                throw new ArgumentException("Solo el administrador puede cambiar estas contraseñas.");
+
+            ValidarCuentaObjetivo(id, perfil);
+            if (string.IsNullOrWhiteSpace(claveNueva) || claveNueva.Length < 12 || claveNueva.Length > 100)
+                throw new ArgumentException("La contraseña debe tener entre 12 y 100 caracteres.");
+
+            if (!new UsuarioDatos().RestablecerClave(id, perfil, claveNueva))
+                throw new InvalidOperationException("No se encontró la cuenta seleccionada.");
+        }
+
         public Usuario BuscarMedicoPorCorreo(string correo)
         {
             correo = (correo ?? "").Trim();
@@ -104,6 +123,13 @@ namespace ClinicaTurnos.Negocio
 
             if (!new UsuarioDatos().RestablecerClaveMedico(medicoId, claveNueva))
                 throw new InvalidOperationException("La cuenta del médico ya no está disponible.");
+        }
+
+        private void ValidarCuentaObjetivo(int id, PerfilUsuario perfil)
+        {
+            ValidarId(id);
+            if (perfil != PerfilUsuario.Recepcionista && perfil != PerfilUsuario.Medico)
+                throw new ArgumentException("La cuenta seleccionada no es válida.");
         }
 
         private void ValidarRecepcionista(Usuario usuario)

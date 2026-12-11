@@ -29,6 +29,7 @@
         <div class="campo">
             <asp:Label ID="lblTelefono" runat="server" AssociatedControlID="txtTelefono" Text="Teléfono" />
             <asp:TextBox ID="txtTelefono" runat="server" TextMode="SingleLine" MaxLength="30" />
+            <asp:RegularExpressionValidator ID="regexTelefono" runat="server" ControlToValidate="txtTelefono" ValidationExpression="^[0-9]{0,30}$" ErrorMessage="El teléfono debe tener solo números y hasta 30 dígitos." Text="Usá solo números, hasta 30 dígitos." Display="Dynamic" CssClass="validacion" />
         </div>
         <div class="campo">
             <asp:Label ID="lblEmail" runat="server" AssociatedControlID="txtEmail" Text="Correo electrónico *" />

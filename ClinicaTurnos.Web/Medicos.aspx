@@ -38,6 +38,7 @@
                 <asp:TemplateField HeaderText="Acciones">
                     <ItemTemplate>
                         <asp:HyperLink ID="linkModificar" runat="server" Text="Modificar" NavigateUrl='<%# "MedicoAlta.aspx?id=" + Eval("Id") %>' />
+                        <asp:HyperLink ID="linkClave" runat="server" Text="Cambiar contraseña" Visible='<%# PuedeCambiarClave(Eval("NombreUsuario")) %>' NavigateUrl='<%# "CambiarClaveCuenta.aspx?tipo=medico&id=" + Eval("Id") %>' />
                         <asp:LinkButton ID="linkEstado" runat="server"
                             CssClass='<%# (bool)Eval("Activo") ? "accion-peligro" : "" %>'
                             Text='<%# (bool)Eval("Activo") ? "Dar de baja" : "Reactivar" %>'

@@ -50,6 +50,12 @@ namespace ClinicaTurnos.Web
             }
         }
 
+        protected bool PuedeCambiarClave(object nombreUsuario)
+        {
+            return UsuarioActual != null && UsuarioActual.Perfil == PerfilUsuario.Administrador &&
+                   !string.IsNullOrWhiteSpace(Convert.ToString(nombreUsuario));
+        }
+
         protected string MostrarEspecialidades(object valor)
         {
             List<Especialidad> especialidades = (List<Especialidad>)valor;

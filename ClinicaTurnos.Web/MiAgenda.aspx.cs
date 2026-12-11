@@ -23,7 +23,10 @@ namespace ClinicaTurnos.Web
                 lblMensaje.CssClass = "aviso exito";
                 Session.Remove("Mensaje");
             }
-            MostrarPendientesHoy();
+            txtFecha.Text = "";
+            ddlEstado.SelectedValue = "";
+            ddlOrden.SelectedValue = "Antiguo";
+            CargarAgenda(null);
         }
 
         protected void Filtrar_Click(object sender, EventArgs e)
@@ -54,6 +57,15 @@ namespace ClinicaTurnos.Web
             MostrarPendientesHoy();
         }
 
+        protected void LimpiarFiltros_Click(object sender, EventArgs e)
+        {
+            txtFecha.Text = "";
+            ddlEstado.SelectedValue = "";
+            lblMensaje.Text = "";
+            lblMensaje.CssClass = "aviso";
+            CargarAgenda(null);
+        }
+
         private void MostrarPendientesHoy()
         {
             DateTime hoy = DateTime.Today;
@@ -68,16 +80,7 @@ namespace ClinicaTurnos.Web
             if (e.CommandName != "VerConsulta" || !int.TryParse(Convert.ToString(e.CommandArgument), out int turnoId))
                 return;
 
-            try
-            {
-                new TurnoNegocio().MarcarRevisado(turnoId, UsuarioActual.MedicoId.Value);
-                Response.Redirect("ConsultaTurno.aspx?id=" + turnoId);
-            }
-            catch (SqlException)
-            {
-                lblMensaje.CssClass = "aviso";
-                lblMensaje.Text = "No se pudo abrir la consulta.";
-            }
+            Response.Redirect("ConsultaTurno.aspx?id=" + turnoId);
         }
 
         private void CargarAgenda(DateTime? fecha)

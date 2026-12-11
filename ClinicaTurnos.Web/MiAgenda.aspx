@@ -11,7 +11,7 @@
             <asp:DropDownList ID="ddlEstado" runat="server" AutoPostBack="true" OnSelectedIndexChanged="Filtrar_Click">
                 <asp:ListItem Text="Pendientes" Value="Pendiente" />
                 <asp:ListItem Text="Revisados" Value="Revisado" />
-                <asp:ListItem Text="Todos" Value="" />
+                <asp:ListItem Text="Todos" Value="" Selected="True" />
             </asp:DropDownList>
         </div>
         <div class="campo">
@@ -23,6 +23,7 @@
         </div>
         <div class="acciones-filtro">
             <asp:Button ID="btnBuscar" runat="server" Text="Buscar" OnClick="Filtrar_Click" />
+            <asp:Button ID="btnLimpiarFiltros" runat="server" Text="Limpiar filtros" OnClick="LimpiarFiltros_Click" CssClass="boton-secundario" />
             <asp:Button ID="btnHoy" runat="server" Text="Pendientes de hoy" OnClick="PendientesHoy_Click" CssClass="boton-secundario" />
         </div>
     </asp:Panel>
