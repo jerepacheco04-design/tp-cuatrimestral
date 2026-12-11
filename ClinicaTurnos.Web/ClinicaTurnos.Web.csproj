@@ -169,6 +169,7 @@
     <Compile Include="HistorialPaciente.aspx.designer.cs">
       <DependentUpon>HistorialPaciente.aspx</DependentUpon>
     </Compile>
+    <Compile Include="CodigoRecuperacion.cs" />
     <Compile Include="PaginaBase.cs">
       <SubType>ASPXCodeBehind</SubType>
     </Compile>

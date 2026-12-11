@@ -52,7 +52,7 @@ namespace ClinicaTurnos.Web
 
         protected bool PuedeCambiarClave(object nombreUsuario)
         {
-            return UsuarioActual != null && UsuarioActual.Perfil == PerfilUsuario.Administrador &&
+            return UsuarioNegocio.PuedeRestablecerClave(UsuarioActual, PerfilUsuario.Medico) &&
                    !string.IsNullOrWhiteSpace(Convert.ToString(nombreUsuario));
         }
 

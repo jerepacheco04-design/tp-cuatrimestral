@@ -123,6 +123,7 @@ namespace ClinicaTurnos.Web
                 "~/Pacientes.aspx",
                 "~/PacienteAlta.aspx",
                 "~/Medicos.aspx",
+                "~/CambiarClaveCuenta.aspx",
                 "~/MedicoAlta.aspx",
                 "~/Turnos.aspx",
                 "~/TurnoAlta.aspx",

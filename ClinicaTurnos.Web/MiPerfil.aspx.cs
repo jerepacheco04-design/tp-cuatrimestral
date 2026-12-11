@@ -1,5 +1,6 @@
 using System;
 using System.Data.SqlClient;
+using ClinicaTurnos.Dominio;
 using ClinicaTurnos.Negocio;
 
 namespace ClinicaTurnos.Web
@@ -10,10 +11,29 @@ namespace ClinicaTurnos.Web
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            pnlRecuperacion.Visible = UsuarioActual.Perfil == PerfilUsuario.Administrador;
             if (!IsPostBack)
                 lblUsuario.Text = Server.HtmlEncode(UsuarioActual.Email);
         }
 
+        protected void btnGenerarCodigo_Click(object sender, EventArgs e)
+        {
+            lblMensajeCodigo.Text = "";
+            try
+            {
+                byte[] sal = new UsuarioNegocio().ObtenerSalAdministrador(UsuarioActual, txtClaveCodigo.Text);
+                txtCodigoGenerado.Text = CodigoRecuperacion.Crear(UsuarioActual.Id, sal);
+                pnlCodigoGenerado.Visible = true;
+            }
+            catch (ArgumentException ex)
+            {
+                lblMensajeCodigo.Text = Server.HtmlEncode(ex.Message);
+            }
+            catch (SqlException)
+            {
+                lblMensajeCodigo.Text = "No se pudo generar el codigo.";
+            }
+        }
         protected void btnCambiar_Click(object sender, EventArgs e)
         {
             lblMensaje.Text = "";

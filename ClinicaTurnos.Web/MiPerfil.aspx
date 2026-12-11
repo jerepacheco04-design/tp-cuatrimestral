@@ -22,4 +22,19 @@
             <asp:Button ID="btnCambiar" runat="server" Text="Cambiar contraseña" OnClick="btnCambiar_Click" />
         </div>
     </asp:Panel>
+    <asp:Panel ID="pnlRecuperacion" runat="server" CssClass="formulario" DefaultButton="btnGenerarCodigo" Visible="false">
+        <h2>Codigo de recuperacion</h2>
+        <div class="campo">
+            <asp:Label ID="lblClaveCodigo" runat="server" AssociatedControlID="txtClaveCodigo" Text="Contraseña actual" />
+            <asp:TextBox ID="txtClaveCodigo" runat="server" TextMode="Password" MaxLength="100" autocomplete="current-password" />
+        </div>
+        <asp:Label ID="lblMensajeCodigo" runat="server" CssClass="aviso" role="status" />
+        <asp:Button ID="btnGenerarCodigo" runat="server" Text="Generar codigo" OnClick="btnGenerarCodigo_Click" />
+        <asp:Panel ID="pnlCodigoGenerado" runat="server" Visible="false" EnableViewState="false">
+            <div class="campo">
+                <asp:Label ID="lblCodigoGenerado" runat="server" AssociatedControlID="txtCodigoGenerado" Text="Guarda este codigo en un lugar privado." />
+                <asp:TextBox ID="txtCodigoGenerado" runat="server" ReadOnly="true" EnableViewState="false" />
+            </div>
+        </asp:Panel>
+    </asp:Panel>
 </asp:Content>

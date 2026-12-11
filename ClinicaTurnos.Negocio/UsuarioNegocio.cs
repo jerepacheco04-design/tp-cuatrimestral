@@ -23,7 +23,8 @@ namespace ClinicaTurnos.Negocio
         public void CambiarClave(Usuario usuario, string claveActual, string claveNueva)
         {
             if (usuario == null || usuario.Id <= 0 ||
-                (usuario.Perfil != PerfilUsuario.Medico && usuario.Perfil != PerfilUsuario.Recepcionista) ||
+                (usuario.Perfil != PerfilUsuario.Medico && usuario.Perfil != PerfilUsuario.Recepcionista &&
+                 usuario.Perfil != PerfilUsuario.Administrador) ||
                 (usuario.Perfil == PerfilUsuario.Medico && !usuario.MedicoId.HasValue))
                 throw new ArgumentException("No se pudo identificar la cuenta.");
             if (string.IsNullOrWhiteSpace(claveActual) || claveActual.Length > 100)
@@ -87,51 +88,65 @@ namespace ClinicaTurnos.Negocio
             new UsuarioDatos().CambiarEstadoRecepcionista(id, activo);
         }
 
-        public Usuario ObtenerCuenta(int id, PerfilUsuario perfil)
+        public static bool PuedeRestablecerClave(Usuario usuario, PerfilUsuario perfil)
         {
-            ValidarCuentaObjetivo(id, perfil);
-            return new UsuarioDatos().ObtenerCuenta(id, perfil);
+            if (usuario == null || usuario.Id <= 0 || !usuario.Activo)
+                return false;
+
+            return perfil == PerfilUsuario.Medico &&
+                       (usuario.Perfil == PerfilUsuario.Administrador || usuario.Perfil == PerfilUsuario.Recepcionista) ||
+                   perfil == PerfilUsuario.Recepcionista && usuario.Perfil == PerfilUsuario.Administrador;
         }
 
-        public void RestablecerClave(Usuario administrador, int id, PerfilUsuario perfil, string claveNueva)
+        public Usuario ObtenerCuenta(Usuario solicitante, int id, PerfilUsuario perfil)
         {
-            if (administrador == null || administrador.Perfil != PerfilUsuario.Administrador)
-                throw new ArgumentException("Solo el administrador puede cambiar estas contraseñas.");
+            if (!PuedeRestablecerClave(solicitante, perfil))
+                return null;
 
-            ValidarCuentaObjetivo(id, perfil);
-            if (string.IsNullOrWhiteSpace(claveNueva) || claveNueva.Length < 12 || claveNueva.Length > 100)
-                throw new ArgumentException("La contraseña debe tener entre 12 y 100 caracteres.");
-
-            if (!new UsuarioDatos().RestablecerClave(id, perfil, claveNueva))
-                throw new InvalidOperationException("No se encontró la cuenta seleccionada.");
-        }
-
-        public Usuario BuscarMedicoPorCorreo(string correo)
-        {
-            correo = (correo ?? "").Trim();
-            if (correo.Length > 254 || !Regex.IsMatch(correo, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
-                throw new ArgumentException("Ingresá un correo electrónico válido.");
-
-            return new UsuarioDatos().BuscarMedicoPorCorreo(correo);
-        }
-
-        public void RestablecerClaveMedico(int medicoId, string claveNueva)
-        {
-            ValidarId(medicoId);
-            if (string.IsNullOrWhiteSpace(claveNueva) || claveNueva.Length < 12 || claveNueva.Length > 100)
-                throw new ArgumentException("La contraseña debe tener entre 12 y 100 caracteres.");
-
-            if (!new UsuarioDatos().RestablecerClaveMedico(medicoId, claveNueva))
-                throw new InvalidOperationException("La cuenta del médico ya no está disponible.");
-        }
-
-        private void ValidarCuentaObjetivo(int id, PerfilUsuario perfil)
-        {
             ValidarId(id);
-            if (perfil != PerfilUsuario.Recepcionista && perfil != PerfilUsuario.Medico)
-                throw new ArgumentException("La cuenta seleccionada no es válida.");
+            return new UsuarioDatos().ObtenerCuenta(solicitante, id, perfil);
         }
 
+        public void RestablecerClave(Usuario solicitante, int id, PerfilUsuario perfil, string claveNueva)
+        {
+            if (!PuedeRestablecerClave(solicitante, perfil))
+                throw new ArgumentException("No tenes permiso para cambiar esa contraseña.");
+
+            ValidarId(id);
+            ValidarClaveNueva(claveNueva);
+            if (!new UsuarioDatos().RestablecerClave(solicitante, id, perfil, claveNueva))
+                throw new InvalidOperationException("No se pudo cambiar la contraseña de esa cuenta.");
+        }
+
+        public byte[] ObtenerSalAdministrador(Usuario administrador, string claveActual)
+        {
+            if (administrador == null || administrador.Id <= 0 || !administrador.Activo ||
+                administrador.Perfil != PerfilUsuario.Administrador)
+                throw new ArgumentException("Inicia sesion como administrador.");
+            if (string.IsNullOrWhiteSpace(claveActual) || claveActual.Length > 100)
+                throw new ArgumentException("Ingresa la contraseña actual.");
+
+            byte[] sal = new UsuarioDatos().ObtenerSalAdministrador(administrador.Id, claveActual);
+            if (sal == null)
+                throw new ArgumentException("La contraseña actual no es correcta.");
+
+            return sal;
+        }
+
+        public bool RecuperarClaveAdministrador(int id, byte[] salAnterior, string claveNueva)
+        {
+            if (id <= 0 || salAnterior == null || salAnterior.Length != 16)
+                return false;
+
+            ValidarClaveNueva(claveNueva);
+            return new UsuarioDatos().RecuperarClaveAdministrador(id, salAnterior, claveNueva);
+        }
+
+        private void ValidarClaveNueva(string claveNueva)
+        {
+            if (string.IsNullOrWhiteSpace(claveNueva) || claveNueva.Length < 12 || claveNueva.Length > 100)
+                throw new ArgumentException("La contraseña debe tener entre 12 y 100 caracteres.");
+        }
         private void ValidarRecepcionista(Usuario usuario)
         {
             if (usuario == null)

@@ -28,7 +28,7 @@ namespace ClinicaTurnos.Web
 
             try
             {
-                Usuario cuenta = new UsuarioNegocio().ObtenerCuenta(id, perfil);
+                Usuario cuenta = new UsuarioNegocio().ObtenerCuenta(UsuarioActual, id, perfil);
                 if (cuenta == null)
                 {
                     lblMensaje.Text = "No se encontró la cuenta seleccionada.";
@@ -97,7 +97,8 @@ namespace ClinicaTurnos.Web
             else if (!string.Equals(tipo, "recepcionista", StringComparison.OrdinalIgnoreCase))
                 return false;
 
-            return int.TryParse(Request.QueryString["id"], out id) && id > 0;
+            return int.TryParse(Request.QueryString["id"], out id) && id > 0 &&
+                   UsuarioNegocio.PuedeRestablecerClave(UsuarioActual, perfil);
         }
 
         private string UrlListado(PerfilUsuario perfil)

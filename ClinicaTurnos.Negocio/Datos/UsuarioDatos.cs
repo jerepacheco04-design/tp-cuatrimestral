@@ -76,19 +76,23 @@ namespace ClinicaTurnos.Negocio.Datos
             }
         }
 
-        public Usuario ObtenerCuenta(int id, PerfilUsuario perfil)
+        public Usuario ObtenerCuenta(Usuario solicitante, int id, PerfilUsuario perfil)
         {
             const string consulta = @"SELECT u.Id, u.NombreUsuario, COALESCE(m.Nombre, u.Nombre) AS Nombre,
                                             COALESCE(m.Apellido, u.Apellido) AS Apellido, COALESCE(m.Email, u.Email) AS Email,
                                             u.Perfil, u.Activo, m.Id AS MedicoId
                                      FROM dbo.Usuarios u
                                      LEFT JOIN dbo.Medicos m ON m.UsuarioId = u.Id
-                                     WHERE u.Perfil = @Perfil AND
-                                           ((@Perfil = @PerfilRecepcionista AND u.Id = @Id) OR
+                                     WHERE u.Perfil = @Perfil
+                                       AND EXISTS (SELECT 1 FROM dbo.Usuarios s
+                                                   WHERE s.Id = @Solicitante AND s.Perfil = @PerfilSolicitante AND s.Activo = 1)
+                                       AND ((@Perfil = @PerfilRecepcionista AND u.Id = @Id) OR
                                             (@Perfil = @PerfilMedico AND m.Id = @Id))";
             using (SqlConnection conexion = new SqlConnection(cadenaConexion))
             using (SqlCommand comando = new SqlCommand(consulta, conexion))
             {
+                comando.Parameters.Add("@Solicitante", SqlDbType.Int).Value = solicitante.Id;
+                comando.Parameters.Add("@PerfilSolicitante", SqlDbType.TinyInt).Value = (byte)solicitante.Perfil;
                 comando.Parameters.Add("@Id", SqlDbType.Int).Value = id;
                 comando.Parameters.Add("@Perfil", SqlDbType.TinyInt).Value = (byte)perfil;
                 comando.Parameters.Add("@PerfilRecepcionista", SqlDbType.TinyInt).Value = (byte)PerfilUsuario.Recepcionista;
@@ -196,39 +200,28 @@ namespace ClinicaTurnos.Negocio.Datos
             }
         }
 
-        public Usuario BuscarMedicoPorCorreo(string correo)
+        public byte[] ObtenerSalAdministrador(int id, string claveActual)
         {
-            const string consulta = @"SELECT u.Id, u.NombreUsuario, m.Nombre, m.Apellido, m.Email,
-                                            u.Perfil, u.Activo, m.Id AS MedicoId
-                                     FROM dbo.Medicos m
-                                     INNER JOIN dbo.Usuarios u ON u.Id = m.UsuarioId
-                                     WHERE m.CorreoIngreso = @Correo AND u.Perfil = @Perfil
-                                       AND u.Activo = 1 AND m.Activo = 1";
+            const string consulta = @"SELECT ClaveHash, ClaveSalt, ClaveIteraciones FROM dbo.Usuarios
+                                      WHERE Id = @Id AND Perfil = @Perfil AND Activo = 1";
             using (SqlConnection conexion = new SqlConnection(cadenaConexion))
             using (SqlCommand comando = new SqlCommand(consulta, conexion))
             {
-                comando.Parameters.Add("@Correo", SqlDbType.NVarChar, 254).Value = correo;
-                comando.Parameters.Add("@Perfil", SqlDbType.TinyInt).Value = (byte)PerfilUsuario.Medico;
+                comando.Parameters.Add("@Id", SqlDbType.Int).Value = id;
+                comando.Parameters.Add("@Perfil", SqlDbType.TinyInt).Value = (byte)PerfilUsuario.Administrador;
                 conexion.Open();
                 using (SqlDataReader lector = comando.ExecuteReader())
                 {
                     if (!lector.Read())
                         return null;
-                    return new Usuario
-                    {
-                        Id = (int)lector["Id"],
-                        NombreUsuario = (string)lector["NombreUsuario"],
-                        Nombre = (string)lector["Nombre"],
-                        Apellido = (string)lector["Apellido"],
-                        Email = (string)lector["Email"],
-                        Perfil = (PerfilUsuario)Convert.ToInt32(lector["Perfil"]),
-                        MedicoId = (int)lector["MedicoId"],
-                        Activo = (bool)lector["Activo"]
-                    };
+
+                    byte[] hash = (byte[])lector["ClaveHash"];
+                    byte[] sal = (byte[])lector["ClaveSalt"];
+                    int iteraciones = lector["ClaveIteraciones"] == DBNull.Value ? 0 : (int)lector["ClaveIteraciones"];
+                    return Coinciden(hash, CalcularHash(claveActual, sal, iteraciones)) ? sal : null;
                 }
             }
         }
-
         public bool CambiarClave(int usuarioId, PerfilUsuario perfil, string claveActual, string claveNueva)
         {
             using (SqlConnection conexion = new SqlConnection(cadenaConexion))
@@ -242,7 +235,7 @@ namespace ClinicaTurnos.Negocio.Datos
                     const string consulta = @"SELECT u.ClaveHash, u.ClaveSalt, u.ClaveIteraciones
                                               FROM dbo.Usuarios u WITH (UPDLOCK, HOLDLOCK)
                                               WHERE u.Id = @Id AND u.Perfil = @Perfil AND u.Activo = 1
-                                                AND ((@Perfil = @PerfilRecepcionista) OR
+                                                AND ((@Perfil IN (@PerfilAdministrador, @PerfilRecepcionista)) OR
                                                      (@Perfil = @PerfilMedico AND EXISTS
                                                         (SELECT 1 FROM dbo.Medicos m WHERE m.UsuarioId = u.Id AND m.Activo = 1)))";
                     using (SqlCommand comando = new SqlCommand(consulta, conexion, transaccion))
@@ -251,6 +244,7 @@ namespace ClinicaTurnos.Negocio.Datos
                         comando.Parameters.Add("@Perfil", SqlDbType.TinyInt).Value = (byte)perfil;
                         comando.Parameters.Add("@PerfilMedico", SqlDbType.TinyInt).Value = (byte)PerfilUsuario.Medico;
                         comando.Parameters.Add("@PerfilRecepcionista", SqlDbType.TinyInt).Value = (byte)PerfilUsuario.Recepcionista;
+                        comando.Parameters.Add("@PerfilAdministrador", SqlDbType.TinyInt).Value = (byte)PerfilUsuario.Administrador;
                         using (SqlDataReader lector = comando.ExecuteReader())
                         {
                             if (!lector.Read())
@@ -275,7 +269,7 @@ namespace ClinicaTurnos.Negocio.Datos
                                                 SET ClaveHash = @Hash, ClaveSalt = @Salt, ClaveIteraciones = @Iteraciones
                                                 FROM dbo.Usuarios u
                                                 WHERE u.Id = @Id AND u.Perfil = @Perfil AND u.Activo = 1
-                                                  AND ((@Perfil = @PerfilRecepcionista) OR
+                                                  AND ((@Perfil IN (@PerfilAdministrador, @PerfilRecepcionista)) OR
                                                        (@Perfil = @PerfilMedico AND EXISTS
                                                           (SELECT 1 FROM dbo.Medicos m WHERE m.UsuarioId = u.Id AND m.Activo = 1)))";
                     using (SqlCommand comando = new SqlCommand(actualizar, conexion, transaccion))
@@ -287,6 +281,7 @@ namespace ClinicaTurnos.Negocio.Datos
                         comando.Parameters.Add("@Perfil", SqlDbType.TinyInt).Value = (byte)perfil;
                         comando.Parameters.Add("@PerfilMedico", SqlDbType.TinyInt).Value = (byte)PerfilUsuario.Medico;
                         comando.Parameters.Add("@PerfilRecepcionista", SqlDbType.TinyInt).Value = (byte)PerfilUsuario.Recepcionista;
+                        comando.Parameters.Add("@PerfilAdministrador", SqlDbType.TinyInt).Value = (byte)PerfilUsuario.Administrador;
                         if (comando.ExecuteNonQuery() != 1)
                         {
                             transaccion.Rollback();
@@ -300,7 +295,7 @@ namespace ClinicaTurnos.Negocio.Datos
             }
         }
 
-        public bool RestablecerClave(int id, PerfilUsuario perfil, string claveNueva)
+        public bool RestablecerClave(Usuario solicitante, int id, PerfilUsuario perfil, string claveNueva)
         {
             byte[] sal = new byte[16];
             using (RandomNumberGenerator generador = RandomNumberGenerator.Create())
@@ -309,16 +304,22 @@ namespace ClinicaTurnos.Negocio.Datos
             string consulta = perfil == PerfilUsuario.Recepcionista
                 ? @"UPDATE dbo.Usuarios
                     SET ClaveHash = @Hash, ClaveSalt = @Salt, ClaveIteraciones = @Iteraciones
-                    WHERE Id = @Id AND Perfil = @Perfil"
+                    WHERE Id = @Id AND Perfil = @Perfil
+                      AND EXISTS (SELECT 1 FROM dbo.Usuarios s
+                                  WHERE s.Id = @Solicitante AND s.Perfil = @PerfilSolicitante AND s.Activo = 1)"
                 : @"UPDATE u
                     SET ClaveHash = @Hash, ClaveSalt = @Salt, ClaveIteraciones = @Iteraciones
                     FROM dbo.Usuarios u
                     INNER JOIN dbo.Medicos m ON m.UsuarioId = u.Id
-                    WHERE m.Id = @Id AND u.Perfil = @Perfil";
+                    WHERE m.Id = @Id AND u.Perfil = @Perfil
+                      AND EXISTS (SELECT 1 FROM dbo.Usuarios s
+                                  WHERE s.Id = @Solicitante AND s.Perfil = @PerfilSolicitante AND s.Activo = 1)";
 
             using (SqlConnection conexion = new SqlConnection(cadenaConexion))
             using (SqlCommand comando = new SqlCommand(consulta, conexion))
             {
+                comando.Parameters.Add("@Solicitante", SqlDbType.Int).Value = solicitante.Id;
+                comando.Parameters.Add("@PerfilSolicitante", SqlDbType.TinyInt).Value = (byte)solicitante.Perfil;
                 comando.Parameters.Add("@Hash", SqlDbType.VarBinary, 32).Value = CalcularHash(claveNueva, sal, IteracionesClave);
                 comando.Parameters.Add("@Salt", SqlDbType.VarBinary, 16).Value = sal;
                 comando.Parameters.Add("@Iteraciones", SqlDbType.Int).Value = IteracionesClave;
@@ -329,25 +330,24 @@ namespace ClinicaTurnos.Negocio.Datos
             }
         }
 
-        public bool RestablecerClaveMedico(int medicoId, string claveNueva)
+        public bool RecuperarClaveAdministrador(int id, byte[] salAnterior, string claveNueva)
         {
             byte[] sal = new byte[16];
             using (RandomNumberGenerator generador = RandomNumberGenerator.Create())
                 generador.GetBytes(sal);
 
-            const string consulta = @"UPDATE u
-                                     SET ClaveHash = @Hash, ClaveSalt = @Salt, ClaveIteraciones = @Iteraciones
-                                     FROM dbo.Usuarios u
-                                     INNER JOIN dbo.Medicos m ON m.UsuarioId = u.Id
-                                     WHERE m.Id = @Id AND u.Perfil = @Perfil AND u.Activo = 1 AND m.Activo = 1";
+            const string consulta = @"UPDATE dbo.Usuarios
+                                      SET ClaveHash = @Hash, ClaveSalt = @Salt, ClaveIteraciones = @Iteraciones
+                                      WHERE Id = @Id AND Perfil = @Perfil AND Activo = 1 AND ClaveSalt = @SalAnterior";
             using (SqlConnection conexion = new SqlConnection(cadenaConexion))
             using (SqlCommand comando = new SqlCommand(consulta, conexion))
             {
                 comando.Parameters.Add("@Hash", SqlDbType.VarBinary, 32).Value = CalcularHash(claveNueva, sal, IteracionesClave);
                 comando.Parameters.Add("@Salt", SqlDbType.VarBinary, 16).Value = sal;
                 comando.Parameters.Add("@Iteraciones", SqlDbType.Int).Value = IteracionesClave;
-                comando.Parameters.Add("@Id", SqlDbType.Int).Value = medicoId;
-                comando.Parameters.Add("@Perfil", SqlDbType.TinyInt).Value = (byte)PerfilUsuario.Medico;
+                comando.Parameters.Add("@Id", SqlDbType.Int).Value = id;
+                comando.Parameters.Add("@Perfil", SqlDbType.TinyInt).Value = (byte)PerfilUsuario.Administrador;
+                comando.Parameters.Add("@SalAnterior", SqlDbType.VarBinary, 16).Value = salAnterior;
                 conexion.Open();
                 return comando.ExecuteNonQuery() == 1;
             }

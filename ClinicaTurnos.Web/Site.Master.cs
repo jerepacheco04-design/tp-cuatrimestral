@@ -24,7 +24,7 @@ namespace ClinicaTurnos.Web
             linkRecepcionistas.Visible = esAdministrador;
             linkTurnos.Visible = esAdministrador || esRecepcionista;
             lnkMiAgenda.Visible = esMedico && usuario.MedicoId.HasValue;
-            lnkMiPerfil.Visible = (esMedico && usuario.MedicoId.HasValue) || esRecepcionista;
+            lnkMiPerfil.Visible = esAdministrador || esRecepcionista || (esMedico && usuario.MedicoId.HasValue);
         }
 
         protected void btnCerrarSesion_Click(object sender, EventArgs e)
